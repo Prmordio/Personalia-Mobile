@@ -1,0 +1,3 @@
+- Progresso do seu plano de 3 meses na tela inicial: treinos concluídos, assiduidade e quanto falta para fechar o ciclo.
+- Gere um novo plano pelo app ao concluir o ciclo ou renovar a assinatura. Não gostou? Peça outro na hora (até 3 por mês).
+- Correções e melhorias de estabilidade e desempenho.

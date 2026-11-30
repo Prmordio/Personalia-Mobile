@@ -1,0 +1,3 @@
+- Track your 3-month plan on the home screen: completed workouts, attendance and how much is left to finish the cycle.
+- Generate a new plan in the app when you finish the cycle or renew your subscription. Don't like it? Ask for another one right away (up to 3 per month).
+- Bug fixes, stability and performance improvements.
