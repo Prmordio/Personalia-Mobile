@@ -1,0 +1,3 @@
+- Progreso de tu plan de 3 meses en la pantalla de inicio: entrenamientos completados, asiduidad y cuánto falta para cerrar el ciclo.
+- Genera un nuevo plan desde la app al completar el ciclo o renovar la suscripción. ¿No te gustó? Pide otro al momento (hasta 3 por mes).
+- Correcciones y mejoras de estabilidad y rendimiento.
