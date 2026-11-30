@@ -7,7 +7,9 @@ LLM e muda a cada execução). Pelo mesmo motivo as alternativas da troca de exe
 "Puxada E2E" vão direto para o cache do agent-v2 (Redis), que responde sem chamar a IA.
 Imprime em JSON as credenciais que o run.sh repassa ao app.
 
-Uso: seed_user.py [--cleanup]   (--cleanup apaga todos os usuários e emails de e2e)
+Uso: seed_user.py [--cleanup | --reset-rate-limits]
+  --cleanup apaga todos os usuários e emails de e2e (e zera os contadores de rate limit);
+  --reset-rate-limits só zera os contadores (antes do flutter test, que também se cadastra).
 
 O usuário sai com assinatura válida por 30 dias (conferida pela API antes de devolver).
 """
@@ -137,7 +139,16 @@ def seed_subscription(user_id, email):
     """)
 
 
+def reset_rate_limits():
+    """Zera os contadores de rate limit do gateway (chaves rl:*). Seeds, app no aparelho e testes
+    saem todos do mesmo IP (o host do Docker) e esgotariam o limite de envio de código em poucas
+    execuções. Só o ambiente de teste é limpo: o gateway roda com os mesmos limites da produção."""
+    for key in redis("--scan", "--pattern", "rl:*").split():
+        redis("DEL", key)
+
+
 def create_user():
+    reset_rate_limits()
     email = f"e2e-{int(time.time())}-{random.randint(100, 999)}@{EMAIL_DOMAIN}"
     session = request("POST", f"{GATEWAY}/auth/signup/start", {"email": email})["sessionId"]
     request("POST", f"{GATEWAY}/auth/signup/verify", {"sessionId": session, "code": email_code(email)})
@@ -198,6 +209,7 @@ def cleanup():
          f"DELETE FROM payment.subscriptions WHERE user_email LIKE '{like}';")
     for key in redis("--scan", "--pattern", alternatives_key("*")).split():
         redis("DEL", key)
+    reset_rate_limits()
     for query in (f"to:{EMAIL_DOMAIN}", "to:sms.local"):
         urllib.request.urlopen(urllib.request.Request(
             f"{MAILPIT}/api/v1/search?query={urllib.parse.quote(query)}", method="DELETE"), timeout=10)
@@ -206,5 +218,7 @@ def cleanup():
 if __name__ == "__main__":
     if "--cleanup" in sys.argv:
         cleanup()
+    elif "--reset-rate-limits" in sys.argv:
+        reset_rate_limits()
     else:
         print(json.dumps(create_user()))

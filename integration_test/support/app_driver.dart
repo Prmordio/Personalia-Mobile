@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personalia_app/core/network/token_storage.dart';
+import 'package:personalia_app/features/workout/state/workout_session_cache.dart';
 import 'package:personalia_app/l10n/app_localizations.dart';
 import 'package:personalia_app/main.dart' as app;
 
@@ -13,12 +15,19 @@ class AppDriver {
   AppDriver(this.tester);
   final WidgetTester tester;
 
+  /// Cache de treino do app aberto pelo teste anterior (o AppDriver é recriado a cada teste). O
+  /// container dele já foi descartado, mas escritas no secure storage iniciadas no fim do teste
+  /// (sem await, ao concluir um exercício) seguem em andamento e gravariam a sessão de volta
+  /// depois da limpeza do próximo teste — que abriria com "Continuar treino".
+  static WorkoutSessionCache? _previousCache;
+
   /// Abre o app deslogado (sem token salvo) e espera a tela de login. Com [clearWorkoutSessions]
   /// apaga também o treino em andamento guardado no aparelho (WorkoutSessionCache, com as trocas
   /// da sessão) — para um teste não herdar o estado deixado pelo anterior no mesmo arquivo.
   /// Só essas chaves: apagar o armazenamento seguro inteiro trava a inicialização do app.
   Future<void> launchLoggedOut({bool clearWorkoutSessions = false}) async {
     if (clearWorkoutSessions) {
+      await _previousCache?.flush();
       const storage = FlutterSecureStorage();
       for (final key in (await storage.readAll()).keys.where((k) => k.startsWith('workout_sessions_v1_'))) {
         await storage.delete(key: key);
@@ -36,6 +45,8 @@ class AppDriver {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     app.main();
     await waitFor(find.byType(TextField), timeout: const Duration(seconds: 60));
+    _previousCache = ProviderScope.containerOf(tester.element(find.byType(app.PersonaliaApp)))
+        .read(workoutSessionCacheProvider);
   }
 
   /// Textos do app no idioma em que ele está rodando (o do celular).

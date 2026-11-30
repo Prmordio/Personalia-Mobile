@@ -2060,4 +2060,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveActivityHintDismiss => 'Don\'t show again';
+
+  @override
+  String get planProgressTitle => 'Your 3-month plan';
+
+  @override
+  String planProgressCompletion(int percent) {
+    return '$percent% of the plan done';
+  }
+
+  @override
+  String planProgressGoal(int perWeek, int weeks) {
+    return 'Goal: ${perWeek}x a week · $weeks weeks';
+  }
+
+  @override
+  String get planProgressAdherence => 'Attendance';
+
+  @override
+  String planProgressExpected(int expected) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expected,
+      locale: localeName,
+      other: '$expected workouts expected so far',
+      one: '1 workout expected so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planProgressNotStarted =>
+      'The cycle starts with your first completed workout.';
+
+  @override
+  String planProgressDaysRemaining(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left in the cycle',
+      one: '1 day left in the cycle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planProgressCycleDone =>
+      '🏆 Cycle complete! Generate a new plan to keep progressing.';
+
+  @override
+  String get planProgressRenewed =>
+      'Subscription renewed: you can generate a new plan.';
+
+  @override
+  String planProgressGenerationsLeft(int remaining, int limit) {
+    return '$remaining of $limit generations left this month';
+  }
+
+  @override
+  String get newPlanButton => 'Generate new plan';
+
+  @override
+  String get newPlanSwapButton => 'I don\'t like it, generate another plan';
+
+  @override
+  String get newPlanGenerating => 'Generating your new plan…';
+
+  @override
+  String get newPlanFailed =>
+      'Couldn\'t generate the new plan. Your current plan was kept.';
+
+  @override
+  String get newPlanConfirmTitle => 'Generate a new plan?';
+
+  @override
+  String get newPlanConfirmBody =>
+      'Your current plan will be replaced and the cycle workout count starts over.';
+
+  @override
+  String get newPlanConfirmAction => 'Generate';
+
+  @override
+  String get newPlanLimitReached =>
+      'You\'ve reached the limit of 3 plans generated this month.';
+
+  @override
+  String get newPlanLocked =>
+      'Your plan is in progress. A new plan unlocks when you finish the 3-month cycle or renew your subscription.';
+
+  @override
+  String get errLoadPlanProgress => 'Couldn\'t load your plan progress.';
 }

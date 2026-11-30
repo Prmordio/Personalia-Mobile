@@ -28,6 +28,18 @@ class NoWorkoutCard extends ConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(context.l10n.errCannotStartGeneration)),
           );
+        case GenerateOutcome.limitReached:
+        case GenerateOutcome.cycleInProgress:
+          ref.invalidate(planProgressProvider);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                outcome == GenerateOutcome.limitReached
+                    ? context.l10n.newPlanLimitReached
+                    : context.l10n.newPlanLocked,
+              ),
+            ),
+          );
         case GenerateOutcome.started:
         case GenerateOutcome.alreadyRunning:
           break;

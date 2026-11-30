@@ -2,6 +2,7 @@ import 'features/workout/state/workout_session_cache.dart';
 import 'features/workout/state/completed_workout_session.dart';
 import 'features/home/state/today_workout_override.dart';
 import 'features/home/data/app_api.dart';
+import 'features/home/state/workout_generation_controller.dart';
 import 'features/workout/state/workout_live_labels.dart';
 import 'dart:async';
 
@@ -75,6 +76,9 @@ class _PersonaliaAppState extends ConsumerState<PersonaliaApp>
     ref.invalidate(currentWorkoutProvider);
     ref.invalidate(lastWorkoutProvider);
     ref.invalidate(workoutHistoryProvider);
+    ref.invalidate(planProgressProvider);
+    // Geração/troca de plano em andamento pertence à conta anterior.
+    ref.invalidate(workoutGenerationProvider);
     ref.invalidate(effectiveTodayWorkoutProvider);
     ref.read(todayDayOverrideProvider.notifier).state = null;
     ref.invalidate(restTimerProvider);
@@ -125,6 +129,7 @@ class _PersonaliaAppState extends ConsumerState<PersonaliaApp>
                 if (mounted) {
                   ref.invalidate(lastWorkoutProvider);
                   ref.invalidate(workoutHistoryProvider);
+                  ref.invalidate(planProgressProvider);
                 }
               })
               .catchError((Object error) {

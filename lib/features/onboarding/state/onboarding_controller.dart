@@ -574,9 +574,10 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       generationTimedOut: false,
     );
     try {
-      final started = await _appApi.generateWorkout();
-      if (!started) {
-        // Sem assinatura (trial já usado): nada vai ser gerado — vai pra Home, que mostra o "Assinar".
+      final start = await _appApi.generateWorkout();
+      if (start != GenerationStart.started) {
+        // Sem assinatura (trial já usado) ou plano bloqueado: nada vai ser gerado — vai pra Home,
+        // que mostra o "Assinar" / o card do plano.
         state = state.copyWith(step: OnboardingStep.done, loading: false);
         return;
       }

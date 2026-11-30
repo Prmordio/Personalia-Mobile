@@ -1030,5 +1030,66 @@
   "updateLater": "Agora não",
   "offlineBanner": "Você está offline. O treino continua e sincroniza quando a conexão voltar.",
   "liveActivityHintMessage": "Ative as Atividades ao Vivo para ver o cronômetro na tela de bloqueio e na Dynamic Island.",
-  "liveActivityHintDismiss": "Não mostrar de novo"
+  "liveActivityHintDismiss": "Não mostrar de novo",
+  "planProgressTitle": "Seu plano de 3 meses",
+  "planProgressCompletion": "{percent}% do plano concluído",
+  "@planProgressCompletion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressGoal": "Meta: {perWeek}x por semana · {weeks} semanas",
+  "@planProgressGoal": {
+    "placeholders": {
+      "perWeek": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressAdherence": "Assiduidade",
+  "planProgressExpected": "{expected, plural, =1{1 treino esperado até hoje} other{{expected} treinos esperados até hoje}}",
+  "@planProgressExpected": {
+    "placeholders": {
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressNotStarted": "O ciclo começa no seu primeiro treino concluído.",
+  "planProgressDaysRemaining": "{days, plural, =1{Falta 1 dia para concluir o ciclo} other{Faltam {days} dias para concluir o ciclo}}",
+  "@planProgressDaysRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressCycleDone": "🏆 Ciclo concluído! Gere um novo plano para continuar evoluindo.",
+  "planProgressRenewed": "Assinatura renovada: você já pode gerar um novo plano.",
+  "planProgressGenerationsLeft": "{remaining} de {limit} gerações disponíveis este mês",
+  "@planProgressGenerationsLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "newPlanButton": "Gerar novo plano",
+  "newPlanSwapButton": "Não gostei, gerar outro plano",
+  "newPlanGenerating": "Gerando seu novo plano…",
+  "newPlanFailed": "Não foi possível gerar o novo plano. Seu plano atual foi mantido.",
+  "newPlanConfirmTitle": "Gerar novo plano?",
+  "newPlanConfirmBody": "Seu plano atual será substituído e a contagem de treinos do ciclo recomeça do zero.",
+  "newPlanConfirmAction": "Gerar",
+  "newPlanLimitReached": "Você atingiu o limite de 3 planos gerados este mês.",
+  "newPlanLocked": "Seu plano está em andamento. Um novo plano é liberado ao concluir o ciclo de 3 meses ou ao renovar a assinatura.",
+  "errLoadPlanProgress": "Não foi possível carregar o progresso do plano."
 }

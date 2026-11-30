@@ -3716,6 +3716,126 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não mostrar de novo'**
   String get liveActivityHintDismiss;
+
+  /// No description provided for @planProgressTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano de 3 meses'**
+  String get planProgressTitle;
+
+  /// No description provided for @planProgressCompletion.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}% do plano concluído'**
+  String planProgressCompletion(int percent);
+
+  /// No description provided for @planProgressGoal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta: {perWeek}x por semana · {weeks} semanas'**
+  String planProgressGoal(int perWeek, int weeks);
+
+  /// No description provided for @planProgressAdherence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assiduidade'**
+  String get planProgressAdherence;
+
+  /// No description provided for @planProgressExpected.
+  ///
+  /// In pt, this message translates to:
+  /// **'{expected, plural, =1{1 treino esperado até hoje} other{{expected} treinos esperados até hoje}}'**
+  String planProgressExpected(int expected);
+
+  /// No description provided for @planProgressNotStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'O ciclo começa no seu primeiro treino concluído.'**
+  String get planProgressNotStarted;
+
+  /// No description provided for @planProgressDaysRemaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Falta 1 dia para concluir o ciclo} other{Faltam {days} dias para concluir o ciclo}}'**
+  String planProgressDaysRemaining(int days);
+
+  /// No description provided for @planProgressCycleDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'🏆 Ciclo concluído! Gere um novo plano para continuar evoluindo.'**
+  String get planProgressCycleDone;
+
+  /// No description provided for @planProgressRenewed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura renovada: você já pode gerar um novo plano.'**
+  String get planProgressRenewed;
+
+  /// No description provided for @planProgressGenerationsLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'{remaining} de {limit} gerações disponíveis este mês'**
+  String planProgressGenerationsLeft(int remaining, int limit);
+
+  /// No description provided for @newPlanButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar novo plano'**
+  String get newPlanButton;
+
+  /// No description provided for @newPlanSwapButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não gostei, gerar outro plano'**
+  String get newPlanSwapButton;
+
+  /// No description provided for @newPlanGenerating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerando seu novo plano…'**
+  String get newPlanGenerating;
+
+  /// No description provided for @newPlanFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível gerar o novo plano. Seu plano atual foi mantido.'**
+  String get newPlanFailed;
+
+  /// No description provided for @newPlanConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar novo plano?'**
+  String get newPlanConfirmTitle;
+
+  /// No description provided for @newPlanConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano atual será substituído e a contagem de treinos do ciclo recomeça do zero.'**
+  String get newPlanConfirmBody;
+
+  /// No description provided for @newPlanConfirmAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar'**
+  String get newPlanConfirmAction;
+
+  /// No description provided for @newPlanLimitReached.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você atingiu o limite de 3 planos gerados este mês.'**
+  String get newPlanLimitReached;
+
+  /// No description provided for @newPlanLocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano está em andamento. Um novo plano é liberado ao concluir o ciclo de 3 meses ou ao renovar a assinatura.'**
+  String get newPlanLocked;
+
+  /// No description provided for @errLoadPlanProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o progresso do plano.'**
+  String get errLoadPlanProgress;
 }
 
 class _AppLocalizationsDelegate
