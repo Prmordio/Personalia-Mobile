@@ -171,6 +171,9 @@ for name in "${SUITES[@]}"; do
   E2E_USERS="${E2E_USERS:+$E2E_USERS;}$name=$email"
 done
 
+# Os seeds acabaram de gastar o limite de cadastro do IP; o grupo signup se cadastra pelo app.
+python3 -I "$APP_DIR/scripts/e2e/seed_user.py" --reset-rate-limits || die "não consegui zerar o rate limit no redis"
+
 log "flutter test integration_test/all_test.dart (${SUITES[*]})"
 wait_unlocked
 grant_permissions & GRANTER=$!

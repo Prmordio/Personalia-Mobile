@@ -17,6 +17,7 @@ import 'widgets/no_workout_card.dart';
 import 'widgets/start_workout_card.dart';
 import 'widgets/view_plan_card.dart';
 import 'widgets/progress_card.dart';
+import 'widgets/plan_progress_card.dart';
 
 
 class HomeScreen extends ConsumerWidget {
@@ -77,6 +78,7 @@ class HomeScreen extends ConsumerWidget {
             ref.invalidate(todayTipProvider);
             ref.invalidate(todayWorkoutProvider);
             ref.invalidate(progressProvider);
+            ref.invalidate(planProgressProvider);
             ref.invalidate(subscriptionProvider);
           },
           child: ListView(
@@ -104,6 +106,7 @@ class HomeScreen extends ConsumerWidget {
                               isActive: isActive,
                             ),
                             const SizedBox(height: 16),
+                            PlanProgressCard(isActive: isActive),
                             ViewPlanCard(isActive: isActive),
                             const SizedBox(height: 16),
                             ProgressCard(

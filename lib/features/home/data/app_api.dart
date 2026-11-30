@@ -38,7 +38,10 @@ class WorkoutDay {
 }
 
 class CurrentWorkout {
-  CurrentWorkout({required this.name, required this.days});
+  CurrentWorkout({this.id, required this.name, required this.days});
+
+  /// Id do plano no backend — identifica quando um plano substituiu o anterior.
+  final String? id;
   final String name;
   final List<WorkoutDay> days;
 }
@@ -168,6 +171,97 @@ class SubscriptionInfo {
       );
 }
 
+/// Resultado do POST /app/workout/generate.
+/// - limitReached: já gerou 3 planos no mês;
+/// - cycleInProgress: plano em andamento — novo plano só ao concluir o ciclo ou renovar a assinatura;
+/// - unavailable: recusa com motivo desconhecido (backend mais novo) — não abre o paywall.
+enum GenerationStart { started, subscriptionRequired, limitReached, cycleInProgress, unavailable }
+
+/// Por que um novo plano está (ou não) liberado — espelha a política do backend.
+enum NewPlanReason { noPlan, notStarted, cycleCompleted, subscriptionRenewed, limit, cycleInProgress, unknown }
+
+NewPlanReason _newPlanReasonFrom(String? value) => switch (value) {
+      'no_plan' => NewPlanReason.noPlan,
+      'not_started' => NewPlanReason.notStarted,
+      'cycle_completed' => NewPlanReason.cycleCompleted,
+      'subscription_renewed' => NewPlanReason.subscriptionRenewed,
+      'limit' => NewPlanReason.limit,
+      'cycle_in_progress' => NewPlanReason.cycleInProgress,
+      _ => NewPlanReason.unknown,
+    };
+
+/// Dashboard do plano (GET /app/workout/plan-progress): ciclo de 3 meses = 12 semanas × meta semanal.
+class PlanProgress {
+  PlanProgress({
+    required this.hasPlan,
+    required this.cycleWeeks,
+    this.cycleStartedAt,
+    this.cycleEndsAt,
+    required this.cycleReached,
+    required this.daysRemaining,
+    required this.trainingDaysPerWeek,
+    required this.plannedWorkouts,
+    required this.executedWorkouts,
+    required this.expectedToDate,
+    required this.completionPercentage,
+    this.adherencePercentage,
+    required this.newPlanAllowed,
+    required this.newPlanReason,
+    required this.generationsLimit,
+    required this.generationsRemaining,
+  });
+
+  final bool hasPlan;
+  final int cycleWeeks;
+  final DateTime? cycleStartedAt;
+  final DateTime? cycleEndsAt;
+  final bool cycleReached;
+  final int daysRemaining;
+  final int trainingDaysPerWeek;
+  final int plannedWorkouts;
+  final int executedWorkouts;
+  final int expectedToDate;
+  final int completionPercentage;
+
+  /// Executados ÷ esperados até hoje; null antes do primeiro treino concluído.
+  final int? adherencePercentage;
+  final bool newPlanAllowed;
+  final NewPlanReason newPlanReason;
+  final int generationsLimit;
+  final int generationsRemaining;
+
+  bool get cycleStarted => cycleStartedAt != null;
+
+  factory PlanProgress.fromJson(Map<String, dynamic> json) {
+    // Checagem por tipo (não `as`): payload inesperado degrada para defaults em vez de lançar.
+    Map<String, dynamic> asMap(Object? v) => v is Map ? v.cast<String, dynamic>() : const {};
+    int? asIntOrNull(Object? v) => v is num ? v.toInt() : null;
+    int asInt(Object? v) => asIntOrNull(v) ?? 0;
+    DateTime? asDate(Object? v) => v is String ? DateTime.tryParse(v) : null;
+    final cycle = asMap(json['cycle']);
+    final newPlan = asMap(json['newPlan']);
+    final reason = newPlan['reason'];
+    return PlanProgress(
+      hasPlan: json['hasPlan'] == true,
+      cycleWeeks: asInt(cycle['weeks']),
+      cycleStartedAt: asDate(cycle['startedAt']),
+      cycleEndsAt: asDate(cycle['endsAt']),
+      cycleReached: cycle['reached'] == true,
+      daysRemaining: asInt(cycle['daysRemaining']),
+      trainingDaysPerWeek: asInt(json['trainingDaysPerWeek']),
+      plannedWorkouts: asInt(json['plannedWorkouts']),
+      executedWorkouts: asInt(json['executedWorkouts']),
+      expectedToDate: asInt(json['expectedToDate']),
+      completionPercentage: asInt(json['completionPercentage']),
+      adherencePercentage: asIntOrNull(json['adherencePercentage']),
+      newPlanAllowed: newPlan['allowed'] == true,
+      newPlanReason: _newPlanReasonFrom(reason is String ? reason : null),
+      generationsLimit: asInt(newPlan['generationsLimit']),
+      generationsRemaining: asInt(newPlan['generationsRemaining']),
+    );
+  }
+}
+
 class ExerciseVideo {
   ExerciseVideo({this.title, this.url, this.thumbnail, this.duration, this.views});
   final String? title;
@@ -207,7 +301,9 @@ class AppApi {
     final data = response.data;
     if (data == null || data['lastWorkout'] == null) return null;
     final workout = data['lastWorkout'];
+    final id = workout['id'];
     return CurrentWorkout(
+      id: id is String ? id : null,
       name: workout['name'] ?? 'Treino',
       days: (workout['days'] as List? ?? []).map((d) => WorkoutDay.fromJson(d)).toList(),
     );
@@ -288,14 +384,31 @@ class AppApi {
     }
   }
 
-  /// false quando o backend recusa por falta de assinatura (`reason: subscription_required`) —
-  /// nesse caso nada é gerado e o app deve oferecer o "Assinar".
-  Future<bool> generateWorkout({String? language}) async {
+  /// Fora `started`, nada é gerado: sem assinatura o app oferece o "Assinar"; nos demais
+  /// casos explica por que o novo plano ainda não está liberado.
+  Future<GenerationStart> generateWorkout({String? language}) async {
     final response = await _dio.post(
       '/app/workout/generate',
       data: {'language': language ?? 'pt-BR'},
     );
-    return response.data?['started'] != false;
+    final data = response.data;
+    if (data is! Map || data['started'] != false) return GenerationStart.started;
+    return switch (data['reason']) {
+      'limit' => GenerationStart.limitReached,
+      'cycle_in_progress' => GenerationStart.cycleInProgress,
+      // Sem motivo = backend antigo, que só recusava por falta de assinatura.
+      'subscription_required' || null => GenerationStart.subscriptionRequired,
+      _ => GenerationStart.unavailable,
+    };
+  }
+
+  Future<PlanProgress> getPlanProgress() async {
+    final response = await _dio.get('/app/workout/plan-progress');
+    final data = response.data;
+    if (data is! Map) {
+      throw const FormatException('Unexpected /app/workout/plan-progress payload');
+    }
+    return PlanProgress.fromJson(data.cast<String, dynamic>());
   }
 
   /// Fire-and-forget: notifica o backend que o timer de descanso local terminou para
@@ -429,6 +542,10 @@ final progressProvider = FutureProvider.autoDispose<ProgressInfo>((ref) {
 
 final exerciseVideosProvider = FutureProvider.autoDispose.family<List<ExerciseVideo>, String>((ref, name) {
   return ref.watch(appApiProvider).getExerciseVideos(name);
+});
+
+final planProgressProvider = FutureProvider.autoDispose<PlanProgress>((ref) {
+  return ref.watch(appApiProvider).getPlanProgress();
 });
 
 final subscriptionProvider = FutureProvider.autoDispose<SubscriptionInfo>((ref) {

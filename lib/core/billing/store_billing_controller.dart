@@ -350,6 +350,8 @@ final storeBillingProvider =
     StateNotifierProvider<StoreBillingController, StoreBillingState>((ref) {
       return StoreBillingController(ref.watch(apiClientProvider).dio, () {
         ref.invalidate(subscriptionProvider);
+        // Renovação pode liberar o "novo plano" no dashboard.
+        ref.invalidate(planProgressProvider);
         // Plano mudou: atualiza a user property `plan` e o tópico `plan_<x>`.
         unawaited(ref.read(userTelemetrySyncProvider).sync());
       });

@@ -85,6 +85,8 @@ class _WorkoutFinishScreenState extends ConsumerState<WorkoutFinishScreen> {
       if (!mounted) return true;
       ref.invalidate(lastWorkoutProvider);
       ref.invalidate(workoutHistoryProvider);
+      // Treino concluído muda executados/assiduidade e pode liberar o "novo plano".
+      ref.invalidate(planProgressProvider);
       AppTelemetry.instance.event('workout_completed', {
         'duration_bucket': s.durationBucket,
         'all_exercises_done': s.completedCount == s.totalExercises,

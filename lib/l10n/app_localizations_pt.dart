@@ -2067,4 +2067,94 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get liveActivityHintDismiss => 'Não mostrar de novo';
+
+  @override
+  String get planProgressTitle => 'Seu plano de 3 meses';
+
+  @override
+  String planProgressCompletion(int percent) {
+    return '$percent% do plano concluído';
+  }
+
+  @override
+  String planProgressGoal(int perWeek, int weeks) {
+    return 'Meta: ${perWeek}x por semana · $weeks semanas';
+  }
+
+  @override
+  String get planProgressAdherence => 'Assiduidade';
+
+  @override
+  String planProgressExpected(int expected) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expected,
+      locale: localeName,
+      other: '$expected treinos esperados até hoje',
+      one: '1 treino esperado até hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planProgressNotStarted =>
+      'O ciclo começa no seu primeiro treino concluído.';
+
+  @override
+  String planProgressDaysRemaining(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Faltam $days dias para concluir o ciclo',
+      one: 'Falta 1 dia para concluir o ciclo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planProgressCycleDone =>
+      '🏆 Ciclo concluído! Gere um novo plano para continuar evoluindo.';
+
+  @override
+  String get planProgressRenewed =>
+      'Assinatura renovada: você já pode gerar um novo plano.';
+
+  @override
+  String planProgressGenerationsLeft(int remaining, int limit) {
+    return '$remaining de $limit gerações disponíveis este mês';
+  }
+
+  @override
+  String get newPlanButton => 'Gerar novo plano';
+
+  @override
+  String get newPlanSwapButton => 'Não gostei, gerar outro plano';
+
+  @override
+  String get newPlanGenerating => 'Gerando seu novo plano…';
+
+  @override
+  String get newPlanFailed =>
+      'Não foi possível gerar o novo plano. Seu plano atual foi mantido.';
+
+  @override
+  String get newPlanConfirmTitle => 'Gerar novo plano?';
+
+  @override
+  String get newPlanConfirmBody =>
+      'Seu plano atual será substituído e a contagem de treinos do ciclo recomeça do zero.';
+
+  @override
+  String get newPlanConfirmAction => 'Gerar';
+
+  @override
+  String get newPlanLimitReached =>
+      'Você atingiu o limite de 3 planos gerados este mês.';
+
+  @override
+  String get newPlanLocked =>
+      'Seu plano está em andamento. Um novo plano é liberado ao concluir o ciclo de 3 meses ou ao renovar a assinatura.';
+
+  @override
+  String get errLoadPlanProgress =>
+      'Não foi possível carregar o progresso do plano.';
 }
