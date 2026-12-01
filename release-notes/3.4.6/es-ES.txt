@@ -1,0 +1,6 @@
+- Nueva pantalla de inicio: el entrenamiento de hoy destacado, un toque para empezar y tu semana de entrenamientos justo debajo.
+- El progreso del plan de 3 meses y la opción de generar otro plan ahora están en la pantalla del plan, en el menú ⋮.
+- Actualiza tu peso y altura en Informes › Medidas corporales.
+- Resumen semanal más claro: tonelaje formateado y una comparación más justa con la semana pasada.
+- Menú organizado en secciones, con el estado de tu suscripción.
+- Correcciones y mejoras de estabilidad y rendimiento.
