@@ -15,6 +15,7 @@ class WeeklySummary {
     required this.trainingTimeMinutes,
     required this.totalTonnageKg,
     this.tonnageEvolutionPercentage,
+    this.tonnageComparisonBasis,
   });
 
   final String weekPeriod;
@@ -24,6 +25,10 @@ class WeeklySummary {
   final num totalTonnageKg;
   final num? tonnageEvolutionPercentage;
 
+  /// `'same_period'` quando o backend compara com o mesmo trecho da semana anterior;
+  /// `null` em backends antigos (compara com a semana anterior inteira).
+  final String? tonnageComparisonBasis;
+
   factory WeeklySummary.fromJson(Map<String, dynamic> json) => WeeklySummary(
         weekPeriod: json['weekPeriod'] ?? '',
         workoutsExecuted: _num(json['workoutsExecuted']).toInt(),
@@ -31,6 +36,7 @@ class WeeklySummary {
         trainingTimeMinutes: _num(json['trainingTimeMinutes']),
         totalTonnageKg: _num(json['totalTonnageKg']),
         tonnageEvolutionPercentage: _numOrNull(json['tonnageEvolutionPercentage']),
+        tonnageComparisonBasis: json['tonnageComparisonBasis'] is String ? json['tonnageComparisonBasis'] as String : null,
       );
 }
 

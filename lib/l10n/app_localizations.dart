@@ -709,7 +709,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuCurrentWorkout.
   ///
   /// In pt, this message translates to:
-  /// **'Meu Treino Atual'**
+  /// **'Meu plano'**
   String get menuCurrentWorkout;
 
   /// No description provided for @menuHistory.
@@ -724,22 +724,16 @@ abstract class AppLocalizations {
   /// **'Pesquisar máquina'**
   String get menuSearchMachine;
 
-  /// No description provided for @menuAskDoubt.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tirar dúvidas'**
-  String get menuAskDoubt;
-
   /// No description provided for @menuUpdateProfile.
   ///
   /// In pt, this message translates to:
-  /// **'Atualizar Meu Perfil'**
+  /// **'Meu perfil'**
   String get menuUpdateProfile;
 
   /// No description provided for @menuTrainingPreferences.
   ///
   /// In pt, this message translates to:
-  /// **'Preferências de Treino'**
+  /// **'Preferências de treino'**
   String get menuTrainingPreferences;
 
   /// No description provided for @menuAppearance.
@@ -1597,7 +1591,7 @@ abstract class AppLocalizations {
   /// No description provided for @workoutStart.
   ///
   /// In pt, this message translates to:
-  /// **'Iniciar Treino'**
+  /// **'Começar treino'**
   String get workoutStart;
 
   /// No description provided for @workoutStatusInProgress.
@@ -1627,7 +1621,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnContinueWorkout.
   ///
   /// In pt, this message translates to:
-  /// **'Continuar Treino'**
+  /// **'Continuar treino'**
   String get btnContinueWorkout;
 
   /// No description provided for @btnSwitchWorkout.
@@ -1654,36 +1648,6 @@ abstract class AppLocalizations {
   /// **'Não foi possível carregar o treino de hoje.'**
   String get errLoadTodayWorkout;
 
-  /// No description provided for @viewPlanTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Visualizar Plano'**
-  String get viewPlanTitle;
-
-  /// No description provided for @viewPlanDesc.
-  ///
-  /// In pt, this message translates to:
-  /// **'Veja todos os dias do seu treino e os exercícios de cada um.'**
-  String get viewPlanDesc;
-
-  /// No description provided for @viewPlanButton.
-  ///
-  /// In pt, this message translates to:
-  /// **'Visualizar plano'**
-  String get viewPlanButton;
-
-  /// No description provided for @progressTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sua Evolução'**
-  String get progressTitle;
-
-  /// No description provided for @progressAddMeasures.
-  ///
-  /// In pt, this message translates to:
-  /// **'Toque para inserir seu peso e altura.'**
-  String get progressAddMeasures;
-
   /// No description provided for @progressWeight.
   ///
   /// In pt, this message translates to:
@@ -1695,12 +1659,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Altura'**
   String get progressHeight;
-
-  /// No description provided for @progressLast90Days.
-  ///
-  /// In pt, this message translates to:
-  /// **'Últimos 90 dias'**
-  String get progressLast90Days;
 
   /// No description provided for @updateMeasuresTitle.
   ///
@@ -2047,7 +2005,7 @@ abstract class AppLocalizations {
   /// No description provided for @currentWorkoutTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Meu Treino Atual'**
+  /// **'Meu plano'**
   String get currentWorkoutTitle;
 
   /// No description provided for @currentWorkoutNoWorkout.
@@ -2179,7 +2137,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportVolumeDesc.
   ///
   /// In pt, this message translates to:
-  /// **'Tonelagem levantada em cada treino'**
+  /// **'Volume estimado de cada treino'**
   String get reportVolumeDesc;
 
   /// No description provided for @reportFrequency.
@@ -2233,13 +2191,13 @@ abstract class AppLocalizations {
   /// No description provided for @tonnageEvolutionUp.
   ///
   /// In pt, this message translates to:
-  /// **'📈 +{pct}% de tonelagem vs. semana passada'**
+  /// **'+{pct}% de tonelagem vs. semana passada'**
   String tonnageEvolutionUp(String pct);
 
   /// No description provided for @tonnageEvolutionDown.
   ///
   /// In pt, this message translates to:
-  /// **'📉 {pct}% de tonelagem vs. semana passada'**
+  /// **'{pct}% de tonelagem vs. semana passada'**
   String tonnageEvolutionDown(String pct);
 
   /// No description provided for @assistantCameraError.
@@ -3717,23 +3675,11 @@ abstract class AppLocalizations {
   /// **'Não mostrar de novo'**
   String get liveActivityHintDismiss;
 
-  /// No description provided for @planProgressTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Seu plano de 3 meses'**
-  String get planProgressTitle;
-
   /// No description provided for @planProgressCompletion.
   ///
   /// In pt, this message translates to:
   /// **'{percent}% do plano concluído'**
   String planProgressCompletion(int percent);
-
-  /// No description provided for @planProgressGoal.
-  ///
-  /// In pt, this message translates to:
-  /// **'Meta: {perWeek}x por semana · {weeks} semanas'**
-  String planProgressGoal(int perWeek, int weeks);
 
   /// No description provided for @planProgressAdherence.
   ///
@@ -3759,12 +3705,6 @@ abstract class AppLocalizations {
   /// **'{days, plural, =1{Falta 1 dia para concluir o ciclo} other{Faltam {days} dias para concluir o ciclo}}'**
   String planProgressDaysRemaining(int days);
 
-  /// No description provided for @planProgressCycleDone.
-  ///
-  /// In pt, this message translates to:
-  /// **'🏆 Ciclo concluído! Gere um novo plano para continuar evoluindo.'**
-  String get planProgressCycleDone;
-
   /// No description provided for @planProgressRenewed.
   ///
   /// In pt, this message translates to:
@@ -3782,12 +3722,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Gerar novo plano'**
   String get newPlanButton;
-
-  /// No description provided for @newPlanSwapButton.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não gostei, gerar outro plano'**
-  String get newPlanSwapButton;
 
   /// No description provided for @newPlanGenerating.
   ///
@@ -3836,6 +3770,372 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível carregar o progresso do plano.'**
   String get errLoadPlanProgress;
+
+  /// No description provided for @tonnageEvolutionSamePeriodUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{pct}% de tonelagem vs. o mesmo período da semana passada'**
+  String tonnageEvolutionSamePeriodUp(String pct);
+
+  /// No description provided for @tonnageEvolutionSamePeriodDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'{pct}% de tonelagem vs. o mesmo período da semana passada'**
+  String tonnageEvolutionSamePeriodDown(String pct);
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In pt, this message translates to:
+  /// **'{period, select, morning{Bom dia} afternoon{Boa tarde} other{Boa noite}}'**
+  String homeGreeting(String period);
+
+  /// No description provided for @homeGreetingWithName.
+  ///
+  /// In pt, this message translates to:
+  /// **'{greeting}, {name}'**
+  String homeGreetingWithName(String greeting, String name);
+
+  /// No description provided for @homeTodayOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino de hoje'**
+  String get homeTodayOverline;
+
+  /// No description provided for @homeViewPlan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver plano'**
+  String get homeViewPlan;
+
+  /// No description provided for @homeExercisesDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} exercícios feitos'**
+  String homeExercisesDone(int done, int total);
+
+  /// No description provided for @homeDoneChip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino feito'**
+  String get homeDoneChip;
+
+  /// No description provided for @homeDoneMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bom trabalho. Agora é hora de recuperar.'**
+  String get homeDoneMessage;
+
+  /// No description provided for @homeRestOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje é descanso'**
+  String get homeRestOverline;
+
+  /// No description provided for @homeRestTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia de descanso'**
+  String get homeRestTitle;
+
+  /// No description provided for @homeRestMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descansar também faz parte do treino. Amanhã: {next}.'**
+  String homeRestMessage(String next);
+
+  /// No description provided for @homeRestMessageNoNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descansar também faz parte do treino.'**
+  String get homeRestMessageNoNext;
+
+  /// No description provided for @homeRestTrainAnyway.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinar mesmo assim'**
+  String get homeRestTrainAnyway;
+
+  /// No description provided for @homeWeekTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua semana'**
+  String get homeWeekTitle;
+
+  /// No description provided for @homeWeekCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {goal} treinos'**
+  String homeWeekCount(int done, int goal);
+
+  /// No description provided for @homeWeekPlanWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana {week} de {total} do seu plano'**
+  String homeWeekPlanWeek(int week, int total);
+
+  /// No description provided for @homeWeekPlanNotStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano começa no primeiro treino'**
+  String get homeWeekPlanNotStarted;
+
+  /// No description provided for @homeWeekPlanDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano concluído'**
+  String get homeWeekPlanDone;
+
+  /// No description provided for @homeWeekSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua semana: {done} de {goal} treinos. Toque para ver a frequência.'**
+  String homeWeekSemantics(int done, int goal);
+
+  /// No description provided for @homeWeekDayDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}: treino feito'**
+  String homeWeekDayDone(String weekday);
+
+  /// No description provided for @homeWeekDayPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}: sem treino'**
+  String homeWeekDayPending(String weekday);
+
+  /// No description provided for @homeWeekDayToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, hoje'**
+  String homeWeekDayToday(String day);
+
+  /// No description provided for @homeTipReadMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler mais'**
+  String get homeTipReadMore;
+
+  /// No description provided for @homeTipReadLess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler menos'**
+  String get homeTipReadLess;
+
+  /// No description provided for @homeCycleDoneOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ciclo concluído'**
+  String get homeCycleDoneOverline;
+
+  /// No description provided for @homeCycleDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você completou as {weeks} semanas!'**
+  String homeCycleDoneTitle(int weeks);
+
+  /// No description provided for @homeCycleDoneBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gere um plano novo para continuar evoluindo.'**
+  String get homeCycleDoneBody;
+
+  /// No description provided for @homeLockedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assine para liberar seus treinos'**
+  String get homeLockedTitle;
+
+  /// No description provided for @homeLockedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano continua salvo. Assine e volte a treinar com ele.'**
+  String get homeLockedBody;
+
+  /// No description provided for @homeLockedOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura'**
+  String get homeLockedOverline;
+
+  /// No description provided for @homeErrorHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira sua conexão e tente de novo.'**
+  String get homeErrorHint;
+
+  /// No description provided for @homeLoadingSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando seu treino'**
+  String get homeLoadingSemantics;
+
+  /// No description provided for @subscriptionTrialEndsSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Seu período grátis termina amanhã} other{Seu período grátis termina em {days} dias}}'**
+  String subscriptionTrialEndsSoon(int days);
+
+  /// No description provided for @subscriptionTrialEndsToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu período grátis termina hoje'**
+  String get subscriptionTrialEndsToday;
+
+  /// No description provided for @subscriptionTrialEndsSoonBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assine para não perder seu plano.'**
+  String get subscriptionTrialEndsSoonBody;
+
+  /// No description provided for @planMenuTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais opções do plano'**
+  String get planMenuTooltip;
+
+  /// No description provided for @planMenuRegenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar outro plano'**
+  String get planMenuRegenerate;
+
+  /// No description provided for @planMenuDownloadPdf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baixar plano em PDF'**
+  String get planMenuDownloadPdf;
+
+  /// No description provided for @newPlanLockedShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberado ao concluir o ciclo ou renovar a assinatura'**
+  String get newPlanLockedShort;
+
+  /// No description provided for @planProgressWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana {week} de {total}'**
+  String planProgressWeek(int week, int total);
+
+  /// No description provided for @planProgressCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} treinos'**
+  String planProgressCount(int done, int total);
+
+  /// No description provided for @planAdherenceLevel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{level, select, good{Ótima} ok{Regular} other{Baixa}}'**
+  String planAdherenceLevel(String level);
+
+  /// No description provided for @planAdherenceSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{label}: {pct}% · {level}'**
+  String planAdherenceSummary(String label, int pct, String level);
+
+  /// No description provided for @newPlanGeneratingHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode levar alguns minutos. Avisamos quando ficar pronto.'**
+  String get newPlanGeneratingHint;
+
+  /// No description provided for @weeklyCompareNotYet.
+  ///
+  /// In pt, this message translates to:
+  /// **'A comparação com a semana passada aparece a partir do 2º treino.'**
+  String get weeklyCompareNotYet;
+
+  /// No description provided for @weeklyWorkoutsValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total}'**
+  String weeklyWorkoutsValue(int done, int total);
+
+  /// No description provided for @reportBodyUpdatedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizado em {date}'**
+  String reportBodyUpdatedAt(String date);
+
+  /// No description provided for @reportBodyEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicione seu peso e altura para acompanhar sua evolução.'**
+  String get reportBodyEmptyHint;
+
+  /// No description provided for @measuresPurposeNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usamos suas medidas só para ajustar seu treino e seus relatórios.'**
+  String get measuresPurposeNote;
+
+  /// No description provided for @measuresUpdateButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar medidas'**
+  String get measuresUpdateButton;
+
+  /// No description provided for @menuSectionTraining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino'**
+  String get menuSectionTraining;
+
+  /// No description provided for @menuSectionAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get menuSectionAccount;
+
+  /// No description provided for @menuSectionApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicativo'**
+  String get menuSectionApp;
+
+  /// No description provided for @menuSubscription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura'**
+  String get menuSubscription;
+
+  /// No description provided for @menuSubscriptionActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativa · renova em {date}'**
+  String menuSubscriptionActive(String date);
+
+  /// No description provided for @menuSubscriptionActiveNoDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativa'**
+  String get menuSubscriptionActiveNoDate;
+
+  /// No description provided for @menuSubscriptionTrial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período grátis · até {date}'**
+  String menuSubscriptionTrial(String date);
+
+  /// No description provided for @menuSubscriptionPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento pendente · atualize até {date}'**
+  String menuSubscriptionPending(String date);
+
+  /// No description provided for @menuSubscriptionCanceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renovação cancelada · acesso até {date}'**
+  String menuSubscriptionCanceled(String date);
+
+  /// No description provided for @menuSubscriptionInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem assinatura ativa'**
+  String get menuSubscriptionInactive;
 }
 
 class _AppLocalizationsDelegate

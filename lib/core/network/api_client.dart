@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'timezone_offset_interceptor.dart';
 import 'token_storage.dart';
 import '../security/app_check.dart';
 import '../telemetry/http_error_interceptor.dart';
@@ -43,6 +44,7 @@ class ApiClient {
         handler.next(error);
       },
     ));
+    _dio.interceptors.add(TimezoneOffsetInterceptor());
     _dio.interceptors.add(AppCheckInterceptor());
     _dio.interceptors.add(PerformanceInterceptor());
     _dio.interceptors.add(HttpErrorInterceptor());

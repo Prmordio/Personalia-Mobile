@@ -72,6 +72,15 @@ class AppTelemetry {
   String? _firstScreen;
   bool _startupReported = false;
   bool _inAppSuppressed = false;
+  final _sinceAppOpen = Stopwatch();
+
+  /// Abertura do app (launch ou volta do background): base de `ms_since_app_open`.
+  void markAppOpen() => _sinceAppOpen
+    ..reset()
+    ..start();
+
+  /// Milissegundos desde [markAppOpen]; `null` se ainda não houve abertura marcada.
+  int? get msSinceAppOpen => _sinceAppOpen.isRunning ? _sinceAppOpen.elapsedMilliseconds : null;
 
   /// Nenhuma campanha do In-App Messaging aparece durante um treino em andamento.
   void suppressInAppMessages(bool suppressed) {
@@ -87,6 +96,7 @@ class AppTelemetry {
   /// Called first thing in `main()`: startup time is measured from here.
   void markLaunch() {
     if (!_sinceLaunch.isRunning) _sinceLaunch.start();
+    markAppOpen();
   }
 
   Future<void> initialize() async {

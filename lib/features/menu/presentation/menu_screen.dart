@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../home/data/app_api.dart';
 import '../../home/presentation/subscription_checkout.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/theme_mode_controller.dart';
+import '../../../core/widgets/app_shell.dart';
 import '../../account/state/account_deletion_service.dart';
 import '../../auth/state/biometric_login_service.dart';
 
@@ -16,30 +18,35 @@ class MenuScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    // "Tirar dúvidas" saiu: é o mesmo que o FAB (ambos dependem de `assistantEnabled`).
     final assistantEnabled = ref.watch(featureFlagsProvider).assistantEnabled;
-    final items = [
+    final training = [
       (l.menuCurrentWorkout, Icons.fitness_center, '/workout/current'),
       (l.menuHistory, Icons.history, '/workout/last'),
-      if (assistantEnabled) ...[
-        (l.menuSearchMachine, Icons.photo_camera, '/assistant?machine=1'),
-        (l.menuAskDoubt, Icons.chat_bubble_outline, '/assistant'),
-      ],
-      (l.menuUpdateProfile, Icons.person, '/account/profile'),
+      if (assistantEnabled) (l.menuSearchMachine, Icons.photo_camera, '/assistant?machine=1'),
       (l.menuTrainingPreferences, Icons.tune, '/account/preferences'),
     ];
+
+    ListTile link((String, IconData, String) item) => ListTile(
+          leading: Icon(item.$2),
+          title: Text(item.$1),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(item.$3),
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(l.menuTitle)),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: fabListBottomPadding),
         children: [
-          for (final item in items)
-            ListTile(
-              leading: Icon(item.$2),
-              title: Text(item.$1),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(item.$3),
-            ),
-          const Divider(),
+          _SectionHeader(l.menuSectionTraining),
+          for (final item in training) link(item),
+          _SectionHeader(l.menuSectionAccount),
+          const _SubscriptionTile(),
+          link((l.menuUpdateProfile, Icons.person, '/account/profile')),
+          const _BiometricToggle(),
+          _SectionHeader(l.menuSectionApp),
           ListTile(
             leading: const Icon(Icons.brightness_6_outlined),
             title: Text(l.menuAppearance),
@@ -73,16 +80,10 @@ class MenuScreen extends ConsumerWidget {
             title: Text(l.menuLanguage),
             trailing: _LanguageDropdown(),
           ),
-          const _BiometricToggle(),
-          ListTile(
-            leading: const Icon(Icons.subscriptions_outlined),
-            title: Text(context.l10n.storeManage),
-            onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const StoreSubscriptionSheet(source: 'menu')),
-          ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: Text(l.menuLogout, style: const TextStyle(color: Colors.red)),
+            leading: Icon(Icons.logout, color: scheme.error),
+            title: Text(l.menuLogout, style: TextStyle(color: scheme.error)),
             onTap: () async {
               await ref.read(tokenStorageProvider).clear();
               ref.read(authRefreshProvider).value++;
@@ -90,6 +91,61 @@ class MenuScreen extends ConsumerWidget {
           ),
           const _DeleteAccountTile(),
         ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.primary),
+        ),
+      ),
+    );
+  }
+}
+
+/// Linha "Assinatura" com o status no subtítulo; abre o sheet da loja. Pagamento pendente
+/// ganha ícone de alerta e texto em `secondary` (status nunca só por cor).
+class _SubscriptionTile extends ConsumerWidget {
+  const _SubscriptionTile();
+
+  static String? subtitle(BuildContext context, SubscriptionInfo s) {
+    final l = context.l10n;
+    final due = s.dueDate;
+    final date = due == null ? null : MaterialLocalizations.of(context).formatCompactDate(due.toLocal());
+    if (!s.isValid) return l.menuSubscriptionInactive;
+    if (s.isInGracePeriod) return date == null ? l.subscriptionPaymentPending : l.menuSubscriptionPending(date);
+    if (s.isFreeTrial) return date == null ? l.subscriptionFreeTrial : l.menuSubscriptionTrial(date);
+    if (s.isRenewalCanceled) return date == null ? l.subscriptionRenewalCanceled : l.menuSubscriptionCanceled(date);
+    return date == null ? l.menuSubscriptionActiveNoDate : l.menuSubscriptionActive(date);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subscription = ref.watch(subscriptionProvider).asData?.value;
+    final pending = subscription?.isInGracePeriod == true;
+    final accent = pending ? Theme.of(context).colorScheme.secondary : null;
+    final status = subscription == null ? null : subtitle(context, subscription);
+    return ListTile(
+      leading: Icon(pending ? Icons.warning_amber_rounded : Icons.subscriptions_outlined, color: accent),
+      title: Text(context.l10n.menuSubscription, style: TextStyle(color: accent)),
+      subtitle: status == null ? null : Text(status, style: TextStyle(color: accent)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => const StoreSubscriptionSheet(source: 'menu'),
       ),
     );
   }
@@ -196,8 +252,8 @@ class _DeleteAccountTile extends ConsumerWidget {
     final l = context.l10n;
     return ListTile(
       key: const Key('menu-delete-account'),
-      leading: const Icon(Icons.delete_forever_outlined, color: Colors.red),
-      title: Text(l.menuDeleteAccount, style: const TextStyle(color: Colors.red)),
+      leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
+      title: Text(l.menuDeleteAccount, style: TextStyle(color: Theme.of(context).colorScheme.error)),
       onTap: () => _confirmAndDelete(context, ref),
     );
   }
@@ -235,7 +291,7 @@ class _DeleteAccountDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
+      icon: Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
       title: Text(l.deleteAccountTitle),
       content: SingleChildScrollView(child: Text(l.deleteAccountMessage)),
       actions: [
@@ -245,7 +301,10 @@ class _DeleteAccountDialog extends StatelessWidget {
         ),
         FilledButton(
           key: const Key('delete-account-confirm'),
-          style: FilledButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
+          ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(l.deleteAccountConfirm),
         ),

@@ -1,0 +1,6 @@
+- Nova tela inicial: o treino de hoje em destaque, com um toque para começar, e a sua semana de treinos logo abaixo.
+- O progresso do plano de 3 meses e a opção de gerar outro plano agora ficam na tela do plano, no menu ⋮.
+- Atualize peso e altura em Relatórios › Medidas corporais.
+- Resumo da semana mais claro: tonelagem formatada e comparação mais justa com a semana passada.
+- Menu organizado em seções, com o status da sua assinatura.
+- Correções e melhorias de estabilidade e desempenho.

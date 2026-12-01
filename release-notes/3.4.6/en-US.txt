@@ -1,0 +1,6 @@
+- New home screen: today's workout up front, one tap to start, and your training week right below.
+- Your 3-month plan progress and the option to generate another plan now live on the plan screen, in the ⋮ menu.
+- Update your weight and height in Reports › Body measurements.
+- Clearer weekly summary: formatted tonnage and a fairer comparison with last week.
+- Menu organized into sections, showing your subscription status.
+- Bug fixes, stability and performance improvements.

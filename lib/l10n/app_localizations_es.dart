@@ -356,7 +356,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuTitle => 'Menú';
 
   @override
-  String get menuCurrentWorkout => 'Mi Entrenamiento Actual';
+  String get menuCurrentWorkout => 'Mi plan';
 
   @override
   String get menuHistory => 'Historial';
@@ -365,13 +365,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuSearchMachine => 'Buscar máquina';
 
   @override
-  String get menuAskDoubt => 'Hacer una pregunta';
+  String get menuUpdateProfile => 'Mi perfil';
 
   @override
-  String get menuUpdateProfile => 'Actualizar Mi Perfil';
-
-  @override
-  String get menuTrainingPreferences => 'Preferencias de Entrenamiento';
+  String get menuTrainingPreferences => 'Preferencias de entrenamiento';
 
   @override
   String get menuAppearance => 'Apariencia';
@@ -847,7 +844,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get workoutInProgress => 'Entrenamiento en curso';
 
   @override
-  String get workoutStart => 'Iniciar Entrenamiento';
+  String get workoutStart => 'Empezar entrenamiento';
 
   @override
   String get workoutStatusInProgress => '● En curso';
@@ -864,7 +861,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get btnTrainAgain => 'Entrenar de nuevo';
 
   @override
-  String get btnContinueWorkout => 'Continuar Entrenamiento';
+  String get btnContinueWorkout => 'Continuar entrenamiento';
 
   @override
   String get btnSwitchWorkout => 'Cambiar entrenamiento';
@@ -882,29 +879,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cargar el entrenamiento de hoy.';
 
   @override
-  String get viewPlanTitle => 'Ver Plan';
-
-  @override
-  String get viewPlanDesc =>
-      'Ve todos los días de tu entrenamiento y los ejercicios de cada uno.';
-
-  @override
-  String get viewPlanButton => 'Ver plan';
-
-  @override
-  String get progressTitle => 'Tu Evolución';
-
-  @override
-  String get progressAddMeasures => 'Toca para ingresar tu peso y altura.';
-
-  @override
   String get progressWeight => 'Peso';
 
   @override
   String get progressHeight => 'Altura';
-
-  @override
-  String get progressLast90Days => 'Últimos 90 días';
 
   @override
   String get updateMeasuresTitle => 'Actualizar medidas';
@@ -1096,7 +1074,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get btnFinishWithoutCard => 'Finalizar sin tarjeta';
 
   @override
-  String get currentWorkoutTitle => 'Mi Entrenamiento Actual';
+  String get currentWorkoutTitle => 'Mi plan';
 
   @override
   String get currentWorkoutNoWorkout => 'Ningún entrenamiento activo.';
@@ -1175,7 +1153,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportVolume => 'Volumen de entrenamiento';
 
   @override
-  String get reportVolumeDesc => 'Tonelaje levantado en cada entrenamiento';
+  String get reportVolumeDesc => 'Volumen estimado de cada entrenamiento';
 
   @override
   String get reportFrequency => 'Frecuencia';
@@ -1205,12 +1183,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String tonnageEvolutionUp(String pct) {
-    return '📈 +$pct% de tonelaje vs. semana pasada';
+    return '+$pct% de tonelaje vs. semana pasada';
   }
 
   @override
   String tonnageEvolutionDown(String pct) {
-    return '📉 $pct% de tonelaje vs. semana pasada';
+    return '$pct% de tonelaje vs. semana pasada';
   }
 
   @override
@@ -2070,16 +2048,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveActivityHintDismiss => 'No mostrar de nuevo';
 
   @override
-  String get planProgressTitle => 'Tu plan de 3 meses';
-
-  @override
   String planProgressCompletion(int percent) {
     return '$percent% del plan completado';
-  }
-
-  @override
-  String planProgressGoal(int perWeek, int weeks) {
-    return 'Meta: ${perWeek}x por semana · $weeks semanas';
   }
 
   @override
@@ -2112,10 +2082,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get planProgressCycleDone =>
-      '🏆 ¡Ciclo completado! Genera un nuevo plan para seguir progresando.';
-
-  @override
   String get planProgressRenewed =>
       'Suscripción renovada: ya puedes generar un nuevo plan.';
 
@@ -2126,9 +2092,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newPlanButton => 'Generar nuevo plan';
-
-  @override
-  String get newPlanSwapButton => 'No me gustó, generar otro plan';
 
   @override
   String get newPlanGenerating => 'Generando tu nuevo plan…';
@@ -2158,4 +2121,262 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errLoadPlanProgress =>
       'No fue posible cargar el progreso del plan.';
+
+  @override
+  String tonnageEvolutionSamePeriodUp(String pct) {
+    return '+$pct% de tonelaje vs. el mismo periodo de la semana pasada';
+  }
+
+  @override
+  String tonnageEvolutionSamePeriodDown(String pct) {
+    return '$pct% de tonelaje vs. el mismo periodo de la semana pasada';
+  }
+
+  @override
+  String homeGreeting(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'morning': 'Buenos días',
+      'afternoon': 'Buenas tardes',
+      'other': 'Buenas noches',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeGreetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get homeTodayOverline => 'Entrenamiento de hoy';
+
+  @override
+  String get homeViewPlan => 'Ver plan';
+
+  @override
+  String homeExercisesDone(int done, int total) {
+    return '$done de $total ejercicios hechos';
+  }
+
+  @override
+  String get homeDoneChip => 'Entrenamiento hecho';
+
+  @override
+  String get homeDoneMessage => 'Buen trabajo. Ahora toca recuperarse.';
+
+  @override
+  String get homeRestOverline => 'Hoy es descanso';
+
+  @override
+  String get homeRestTitle => 'Día de descanso';
+
+  @override
+  String homeRestMessage(String next) {
+    return 'Descansar también es parte del entrenamiento. Mañana: $next.';
+  }
+
+  @override
+  String get homeRestMessageNoNext =>
+      'Descansar también es parte del entrenamiento.';
+
+  @override
+  String get homeRestTrainAnyway => 'Entrenar igual';
+
+  @override
+  String get homeWeekTitle => 'Tu semana';
+
+  @override
+  String homeWeekCount(int done, int goal) {
+    return '$done de $goal entrenamientos';
+  }
+
+  @override
+  String homeWeekPlanWeek(int week, int total) {
+    return 'Semana $week de $total de tu plan';
+  }
+
+  @override
+  String get homeWeekPlanNotStarted =>
+      'Tu plan empieza con tu primer entrenamiento';
+
+  @override
+  String get homeWeekPlanDone => 'Plan completado';
+
+  @override
+  String homeWeekSemantics(int done, int goal) {
+    return 'Tu semana: $done de $goal entrenamientos. Toca para ver la frecuencia.';
+  }
+
+  @override
+  String homeWeekDayDone(String weekday) {
+    return '$weekday: entrenamiento hecho';
+  }
+
+  @override
+  String homeWeekDayPending(String weekday) {
+    return '$weekday: sin entrenamiento';
+  }
+
+  @override
+  String homeWeekDayToday(String day) {
+    return '$day, hoy';
+  }
+
+  @override
+  String get homeTipReadMore => 'Leer más';
+
+  @override
+  String get homeTipReadLess => 'Leer menos';
+
+  @override
+  String get homeCycleDoneOverline => 'Ciclo completado';
+
+  @override
+  String homeCycleDoneTitle(int weeks) {
+    return '¡Completaste las $weeks semanas!';
+  }
+
+  @override
+  String get homeCycleDoneBody =>
+      'Genera un plan nuevo para seguir progresando.';
+
+  @override
+  String get homeLockedTitle =>
+      'Suscríbete para desbloquear tus entrenamientos';
+
+  @override
+  String get homeLockedBody =>
+      'Tu plan sigue guardado. Suscríbete y vuelve a entrenar con él.';
+
+  @override
+  String get homeLockedOverline => 'Suscripción';
+
+  @override
+  String get homeErrorHint => 'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get homeLoadingSemantics => 'Cargando tu entrenamiento';
+
+  @override
+  String subscriptionTrialEndsSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tu prueba gratis termina en $days días',
+      one: 'Tu prueba gratis termina mañana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subscriptionTrialEndsToday => 'Tu prueba gratis termina hoy';
+
+  @override
+  String get subscriptionTrialEndsSoonBody =>
+      'Suscríbete para no perder tu plan.';
+
+  @override
+  String get planMenuTooltip => 'Más opciones del plan';
+
+  @override
+  String get planMenuRegenerate => 'Generar otro plan';
+
+  @override
+  String get planMenuDownloadPdf => 'Descargar plan en PDF';
+
+  @override
+  String get newPlanLockedShort =>
+      'Se habilita al terminar el ciclo o renovar la suscripción';
+
+  @override
+  String planProgressWeek(int week, int total) {
+    return 'Semana $week de $total';
+  }
+
+  @override
+  String planProgressCount(int done, int total) {
+    return '$done de $total entrenamientos';
+  }
+
+  @override
+  String planAdherenceLevel(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'good': 'Excelente',
+      'ok': 'Regular',
+      'other': 'Baja',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planAdherenceSummary(String label, int pct, String level) {
+    return '$label: $pct% · $level';
+  }
+
+  @override
+  String get newPlanGeneratingHint =>
+      'Puede tardar unos minutos. Te avisamos cuando esté listo.';
+
+  @override
+  String get weeklyCompareNotYet =>
+      'La comparación con la semana pasada aparece a partir del 2.º entrenamiento.';
+
+  @override
+  String weeklyWorkoutsValue(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String reportBodyUpdatedAt(String date) {
+    return 'Actualizado el $date';
+  }
+
+  @override
+  String get reportBodyEmptyHint =>
+      'Agrega tu peso y altura para seguir tu evolución.';
+
+  @override
+  String get measuresPurposeNote =>
+      'Solo usamos tus medidas para ajustar tu entrenamiento y tus informes.';
+
+  @override
+  String get measuresUpdateButton => 'Actualizar medidas';
+
+  @override
+  String get menuSectionTraining => 'Entrenamiento';
+
+  @override
+  String get menuSectionAccount => 'Cuenta';
+
+  @override
+  String get menuSectionApp => 'Aplicación';
+
+  @override
+  String get menuSubscription => 'Suscripción';
+
+  @override
+  String menuSubscriptionActive(String date) {
+    return 'Activa · se renueva el $date';
+  }
+
+  @override
+  String get menuSubscriptionActiveNoDate => 'Activa';
+
+  @override
+  String menuSubscriptionTrial(String date) {
+    return 'Prueba gratis · hasta el $date';
+  }
+
+  @override
+  String menuSubscriptionPending(String date) {
+    return 'Pago pendiente · actualiza antes del $date';
+  }
+
+  @override
+  String menuSubscriptionCanceled(String date) {
+    return 'Renovación cancelada · acceso hasta el $date';
+  }
+
+  @override
+  String get menuSubscriptionInactive => 'Sin suscripción activa';
 }

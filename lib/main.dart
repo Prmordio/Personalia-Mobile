@@ -150,7 +150,11 @@ class _PersonaliaAppState extends ConsumerState<PersonaliaApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_restoreWorkoutCache());
+    if (state == AppLifecycleState.resumed) {
+      // Volta do background conta como nova abertura para `ms_since_app_open`.
+      AppTelemetry.instance.markAppOpen();
+      unawaited(_restoreWorkoutCache());
+    }
   }
 
   Future<void> _initializeServices() async {
