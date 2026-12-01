@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/providers.dart';
 
 class WorkoutExercise {
@@ -16,7 +17,8 @@ class WorkoutExercise {
   final String? modeloDeTreino;
   final String? descanso;
 
-  factory WorkoutExercise.fromJson(Map<String, dynamic> json) => WorkoutExercise(
+  factory WorkoutExercise.fromJson(Map<String, dynamic> json) =>
+      WorkoutExercise(
         nome: json['nome'] ?? json['name'] ?? '',
         series: json['series']?.toString(),
         repeticoes: json['repeticoes']?.toString(),
@@ -32,9 +34,11 @@ class WorkoutDay {
   final List<WorkoutExercise> exercises;
 
   factory WorkoutDay.fromJson(Map<String, dynamic> json) => WorkoutDay(
-        dayName: json['dayName'] ?? '',
-        exercises: (json['exercises'] as List? ?? []).map((e) => WorkoutExercise.fromJson(e)).toList(),
-      );
+    dayName: json['dayName'] ?? '',
+    exercises: (json['exercises'] as List? ?? [])
+        .map((e) => WorkoutExercise.fromJson(e))
+        .toList(),
+  );
 }
 
 class CurrentWorkout {
@@ -54,7 +58,13 @@ class LastWorkoutExercise {
 }
 
 class LastWorkout {
-  LastWorkout({required this.date, this.startedAt, required this.dayName, required this.exercises, this.isToday = false});
+  LastWorkout({
+    required this.date,
+    this.startedAt,
+    required this.dayName,
+    required this.exercises,
+    this.isToday = false,
+  });
   final DateTime? date;
   final DateTime? startedAt;
   final String dayName;
@@ -85,15 +95,24 @@ class WorkoutHistoryEntry {
   final int? durationMinutes;
   final List<LastWorkoutExercise> exercises;
 
-  factory WorkoutHistoryEntry.fromJson(Map<String, dynamic> data) => WorkoutHistoryEntry(
+  factory WorkoutHistoryEntry.fromJson(Map<String, dynamic> data) =>
+      WorkoutHistoryEntry(
         id: data['id'] ?? '',
         dayName: data['dayName'] ?? '',
         date: data['date'] != null ? DateTime.tryParse(data['date']) : null,
-        startedAt: data['startedAt'] != null ? DateTime.tryParse(data['startedAt']) : null,
+        startedAt: data['startedAt'] != null
+            ? DateTime.tryParse(data['startedAt'])
+            : null,
         isToday: data['isToday'] == true,
         durationMinutes: data['durationMinutes'] as int?,
         exercises: (data['exercises'] as List? ?? [])
-            .map((e) => LastWorkoutExercise(name: e['name'] ?? '', weight: e['weight']?.toString(), observation: e['observation']))
+            .map(
+              (e) => LastWorkoutExercise(
+                name: e['name'] ?? '',
+                weight: e['weight']?.toString(),
+                observation: e['observation'],
+              ),
+            )
             .toList(),
       );
 }
@@ -112,22 +131,33 @@ class ReferralInfo {
 }
 
 class TodayWorkout {
-  TodayWorkout({required this.isRest, required this.dayName, required this.focusLabel, required this.exercises});
+  TodayWorkout({
+    required this.isRest,
+    required this.dayName,
+    required this.focusLabel,
+    required this.exercises,
+  });
   final bool isRest;
   final String dayName;
   final String focusLabel;
   final List<WorkoutExercise> exercises;
 
   factory TodayWorkout.fromJson(Map<String, dynamic> json) => TodayWorkout(
-        isRest: json['isRest'] ?? false,
-        dayName: json['dayName'] ?? '',
-        focusLabel: json['focusLabel'] ?? '',
-        exercises: (json['exercises'] as List? ?? []).map((e) => WorkoutExercise.fromJson(e)).toList(),
-      );
+    isRest: json['isRest'] ?? false,
+    dayName: json['dayName'] ?? '',
+    focusLabel: json['focusLabel'] ?? '',
+    exercises: (json['exercises'] as List? ?? [])
+        .map((e) => WorkoutExercise.fromJson(e))
+        .toList(),
+  );
 }
 
 class ProgressInfo {
-  ProgressInfo({this.currentWeight, this.currentHeight, this.weightLostPercent});
+  ProgressInfo({
+    this.currentWeight,
+    this.currentHeight,
+    this.weightLostPercent,
+  });
   final num? currentWeight;
   final num? currentHeight;
   final num? weightLostPercent;
@@ -161,10 +191,13 @@ class SubscriptionInfo {
   /// Renovação desligada pelo usuário; acesso até [dueDate], sem nova cobrança.
   bool get isRenewalCanceled => isValid && storeState == 'canceled';
 
-  factory SubscriptionInfo.fromJson(Map<String, dynamic> json) => SubscriptionInfo(
+  factory SubscriptionInfo.fromJson(Map<String, dynamic> json) =>
+      SubscriptionInfo(
         isValid: json['isValid'] ?? false,
         status: json['status'],
-        dueDate: json['dueDate'] != null ? DateTime.tryParse(json['dueDate']) : null,
+        dueDate: json['dueDate'] != null
+            ? DateTime.tryParse(json['dueDate'])
+            : null,
         isFreeTrial: json['isFreeTrial'] ?? false,
         provider: json['provider'] as String?,
         storeState: json['storeState'] as String?,
@@ -175,20 +208,34 @@ class SubscriptionInfo {
 /// - limitReached: já gerou 3 planos no mês;
 /// - cycleInProgress: plano em andamento — novo plano só ao concluir o ciclo ou renovar a assinatura;
 /// - unavailable: recusa com motivo desconhecido (backend mais novo) — não abre o paywall.
-enum GenerationStart { started, subscriptionRequired, limitReached, cycleInProgress, unavailable }
+enum GenerationStart {
+  started,
+  subscriptionRequired,
+  limitReached,
+  cycleInProgress,
+  unavailable,
+}
 
 /// Por que um novo plano está (ou não) liberado — espelha a política do backend.
-enum NewPlanReason { noPlan, notStarted, cycleCompleted, subscriptionRenewed, limit, cycleInProgress, unknown }
+enum NewPlanReason {
+  noPlan,
+  notStarted,
+  cycleCompleted,
+  subscriptionRenewed,
+  limit,
+  cycleInProgress,
+  unknown,
+}
 
 NewPlanReason _newPlanReasonFrom(String? value) => switch (value) {
-      'no_plan' => NewPlanReason.noPlan,
-      'not_started' => NewPlanReason.notStarted,
-      'cycle_completed' => NewPlanReason.cycleCompleted,
-      'subscription_renewed' => NewPlanReason.subscriptionRenewed,
-      'limit' => NewPlanReason.limit,
-      'cycle_in_progress' => NewPlanReason.cycleInProgress,
-      _ => NewPlanReason.unknown,
-    };
+  'no_plan' => NewPlanReason.noPlan,
+  'not_started' => NewPlanReason.notStarted,
+  'cycle_completed' => NewPlanReason.cycleCompleted,
+  'subscription_renewed' => NewPlanReason.subscriptionRenewed,
+  'limit' => NewPlanReason.limit,
+  'cycle_in_progress' => NewPlanReason.cycleInProgress,
+  _ => NewPlanReason.unknown,
+};
 
 /// Dashboard do plano (GET /app/workout/plan-progress): ciclo de 3 meses = 12 semanas × meta semanal.
 class PlanProgress {
@@ -198,6 +245,7 @@ class PlanProgress {
     this.cycleStartedAt,
     this.cycleEndsAt,
     required this.cycleReached,
+    this.currentWeek,
     required this.daysRemaining,
     required this.trainingDaysPerWeek,
     required this.plannedWorkouts,
@@ -216,6 +264,10 @@ class PlanProgress {
   final DateTime? cycleStartedAt;
   final DateTime? cycleEndsAt;
   final bool cycleReached;
+
+  /// Semana do ciclo (1..[cycleWeeks]) informada pelo backend; `null` antes do primeiro
+  /// treino ou em backends antigos (ver `resolvePlanCycleWeek`).
+  final int? currentWeek;
   final int daysRemaining;
   final int trainingDaysPerWeek;
   final int plannedWorkouts;
@@ -234,7 +286,8 @@ class PlanProgress {
 
   factory PlanProgress.fromJson(Map<String, dynamic> json) {
     // Checagem por tipo (não `as`): payload inesperado degrada para defaults em vez de lançar.
-    Map<String, dynamic> asMap(Object? v) => v is Map ? v.cast<String, dynamic>() : const {};
+    Map<String, dynamic> asMap(Object? v) =>
+        v is Map ? v.cast<String, dynamic>() : const {};
     int? asIntOrNull(Object? v) => v is num ? v.toInt() : null;
     int asInt(Object? v) => asIntOrNull(v) ?? 0;
     DateTime? asDate(Object? v) => v is String ? DateTime.tryParse(v) : null;
@@ -247,6 +300,7 @@ class PlanProgress {
       cycleStartedAt: asDate(cycle['startedAt']),
       cycleEndsAt: asDate(cycle['endsAt']),
       cycleReached: cycle['reached'] == true,
+      currentWeek: asIntOrNull(cycle['currentWeek']),
       daysRemaining: asInt(cycle['daysRemaining']),
       trainingDaysPerWeek: asInt(json['trainingDaysPerWeek']),
       plannedWorkouts: asInt(json['plannedWorkouts']),
@@ -263,7 +317,13 @@ class PlanProgress {
 }
 
 class ExerciseVideo {
-  ExerciseVideo({this.title, this.url, this.thumbnail, this.duration, this.views});
+  ExerciseVideo({
+    this.title,
+    this.url,
+    this.thumbnail,
+    this.duration,
+    this.views,
+  });
   final String? title;
   final String? url;
   final String? thumbnail;
@@ -271,12 +331,12 @@ class ExerciseVideo {
   final String? views;
 
   factory ExerciseVideo.fromJson(Map<String, dynamic> json) => ExerciseVideo(
-        title: json['title'],
-        url: json['url'],
-        thumbnail: json['thumbnail'],
-        duration: json['duration'],
-        views: json['views'],
-      );
+    title: json['title'],
+    url: json['url'],
+    thumbnail: json['thumbnail'],
+    duration: json['duration'],
+    views: json['views'],
+  );
 }
 
 class ExerciseAlternative {
@@ -285,7 +345,8 @@ class ExerciseAlternative {
   final String? series;
   final String? repeticoes;
 
-  factory ExerciseAlternative.fromJson(Map<String, dynamic> json) => ExerciseAlternative(
+  factory ExerciseAlternative.fromJson(Map<String, dynamic> json) =>
+      ExerciseAlternative(
         nome: json['nome'] ?? json['name'] ?? '',
         series: json['series']?.toString(),
         repeticoes: json['repeticoes']?.toString(),
@@ -305,7 +366,9 @@ class AppApi {
     return CurrentWorkout(
       id: id is String ? id : null,
       name: workout['name'] ?? 'Treino',
-      days: (workout['days'] as List? ?? []).map((d) => WorkoutDay.fromJson(d)).toList(),
+      days: (workout['days'] as List? ?? [])
+          .map((d) => WorkoutDay.fromJson(d))
+          .toList(),
     );
   }
 
@@ -315,11 +378,19 @@ class AppApi {
     if (data == null) return null;
     return LastWorkout(
       date: data['date'] != null ? DateTime.tryParse(data['date']) : null,
-      startedAt: data['startedAt'] != null ? DateTime.tryParse(data['startedAt']) : null,
+      startedAt: data['startedAt'] != null
+          ? DateTime.tryParse(data['startedAt'])
+          : null,
       isToday: data['isToday'] == true,
       dayName: data['dayName'] ?? '',
       exercises: (data['exercises'] as List? ?? [])
-          .map((e) => LastWorkoutExercise(name: e['name'] ?? '', weight: e['weight']?.toString(), observation: e['observation']))
+          .map(
+            (e) => LastWorkoutExercise(
+              name: e['name'] ?? '',
+              weight: e['weight']?.toString(),
+              observation: e['observation'],
+            ),
+          )
           .toList(),
     );
   }
@@ -371,12 +442,15 @@ class AppApi {
         );
       case 'finish':
         // Also trim finish operations already queued by an earlier app version.
-        await _dio.patch(path, data: {
-          'ownerId': payload['ownerId'],
-          'endedAt': payload['endedAt'],
-          'mood': payload['mood'],
-          'feedback': payload['feedback'],
-        });
+        await _dio.patch(
+          path,
+          data: {
+            'ownerId': payload['ownerId'],
+            'endedAt': payload['endedAt'],
+            'mood': payload['mood'],
+            'feedback': payload['feedback'],
+          },
+        );
       case 'cancel':
         await _dio.delete(path);
       default:
@@ -392,7 +466,9 @@ class AppApi {
       data: {'language': language ?? 'pt-BR'},
     );
     final data = response.data;
-    if (data is! Map || data['started'] != false) return GenerationStart.started;
+    if (data is! Map || data['started'] != false) {
+      return GenerationStart.started;
+    }
     return switch (data['reason']) {
       'limit' => GenerationStart.limitReached,
       'cycle_in_progress' => GenerationStart.cycleInProgress,
@@ -406,7 +482,9 @@ class AppApi {
     final response = await _dio.get('/app/workout/plan-progress');
     final data = response.data;
     if (data is! Map) {
-      throw const FormatException('Unexpected /app/workout/plan-progress payload');
+      throw const FormatException(
+        'Unexpected /app/workout/plan-progress payload',
+      );
     }
     return PlanProgress.fromJson(data.cast<String, dynamic>());
   }
@@ -433,7 +511,10 @@ class AppApi {
 
   Future<DailyTip> getTodayTip() async {
     final response = await _dio.get('/app/tips/today');
-    return DailyTip(categoria: response.data['categoria'], texto: response.data['texto']);
+    return DailyTip(
+      categoria: response.data['categoria'],
+      texto: response.data['texto'],
+    );
   }
 
   Future<ReferralInfo> getReferral() async {
@@ -461,14 +542,16 @@ class AppApi {
 
   Future<List<WorkoutHistoryEntry>> getWorkoutHistory() async {
     final response = await _dio.get('/app/workout/history');
-    return (response.data as List? ?? []).map((e) => WorkoutHistoryEntry.fromJson(e)).toList();
+    return (response.data as List? ?? [])
+        .map((e) => WorkoutHistoryEntry.fromJson(e))
+        .toList();
   }
 
   Future<void> updateProgress({double? weight, double? height}) async {
-    await _dio.put('/app/progress', data: {
-      'weight': ?weight,
-      'height': ?height,
-    });
+    await _dio.put(
+      '/app/progress',
+      data: {'weight': ?weight, 'height': ?height},
+    );
   }
 
   Future<SubscriptionInfo> getSubscription() async {
@@ -477,8 +560,13 @@ class AppApi {
   }
 
   Future<List<ExerciseVideo>> getExerciseVideos(String name) async {
-    final response = await _dio.get('/agent/exercise-video', queryParameters: {'name': name});
-    return (response.data['videos'] as List? ?? []).map((v) => ExerciseVideo.fromJson(v)).toList();
+    final response = await _dio.get(
+      '/agent/exercise-video',
+      queryParameters: {'name': name},
+    );
+    return (response.data['videos'] as List? ?? [])
+        .map((v) => ExerciseVideo.fromJson(v))
+        .toList();
   }
 
   Future<List<ExerciseAlternative>> getExerciseAlternatives({
@@ -487,12 +575,15 @@ class AppApi {
     String reps = '12',
     bool isCardio = false,
   }) async {
-    final response = await _dio.post('/app/workout/exercise/alternatives', data: {
-      'exerciseName': exerciseName,
-      'series': series,
-      'reps': reps,
-      'isCardio': isCardio,
-    });
+    final response = await _dio.post(
+      '/app/workout/exercise/alternatives',
+      data: {
+        'exerciseName': exerciseName,
+        'series': series,
+        'reps': reps,
+        'isCardio': isCardio,
+      },
+    );
     return (response.data['alternatives'] as List? ?? [])
         .map((a) => ExerciseAlternative.fromJson(a))
         .toList();
@@ -504,19 +595,25 @@ class AppApi {
     String? newSeries,
     String? newReps,
   }) async {
-    await _dio.post('/app/workout/exercise/swap/permanent', data: {
-      'originalExerciseName': originalExerciseName,
-      'newName': newName,
-      'newSeries': ?newSeries,
-      'newReps': ?newReps,
-    });
+    await _dio.post(
+      '/app/workout/exercise/swap/permanent',
+      data: {
+        'originalExerciseName': originalExerciseName,
+        'newName': newName,
+        'newSeries': ?newSeries,
+        'newReps': ?newReps,
+      },
+    );
   }
-
 }
 
-final appApiProvider = Provider<AppApi>((ref) => AppApi(ref.watch(apiClientProvider).dio));
+final appApiProvider = Provider<AppApi>(
+  (ref) => AppApi(ref.watch(apiClientProvider).dio),
+);
 
-final currentWorkoutProvider = FutureProvider.autoDispose<CurrentWorkout?>((ref) {
+final currentWorkoutProvider = FutureProvider.autoDispose<CurrentWorkout?>((
+  ref,
+) {
   return ref.watch(appApiProvider).getCurrentWorkout();
 });
 
@@ -540,18 +637,22 @@ final progressProvider = FutureProvider.autoDispose<ProgressInfo>((ref) {
   return ref.watch(appApiProvider).getProgress();
 });
 
-final exerciseVideosProvider = FutureProvider.autoDispose.family<List<ExerciseVideo>, String>((ref, name) {
-  return ref.watch(appApiProvider).getExerciseVideos(name);
-});
+final exerciseVideosProvider = FutureProvider.autoDispose
+    .family<List<ExerciseVideo>, String>((ref, name) {
+      return ref.watch(appApiProvider).getExerciseVideos(name);
+    });
 
 final planProgressProvider = FutureProvider.autoDispose<PlanProgress>((ref) {
   return ref.watch(appApiProvider).getPlanProgress();
 });
 
-final subscriptionProvider = FutureProvider.autoDispose<SubscriptionInfo>((ref) {
+final subscriptionProvider = FutureProvider.autoDispose<SubscriptionInfo>((
+  ref,
+) {
   return ref.watch(appApiProvider).getSubscription();
 });
 
-final workoutHistoryProvider = FutureProvider.autoDispose<List<WorkoutHistoryEntry>>((ref) {
-  return ref.watch(appApiProvider).getWorkoutHistory();
-});
+final workoutHistoryProvider =
+    FutureProvider.autoDispose<List<WorkoutHistoryEntry>>((ref) {
+      return ref.watch(appApiProvider).getWorkoutHistory();
+    });

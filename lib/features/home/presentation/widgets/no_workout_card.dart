@@ -1,9 +1,9 @@
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/locale/locale_controller.dart';
 import '../../../../core/widgets/emoji_loader.dart';
-import '../../data/app_api.dart';
 import '../../state/workout_generation_controller.dart';
-import '../subscription_checkout.dart';
+import '../new_plan_flow.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,30 +20,7 @@ class NoWorkoutCard extends ConsumerWidget {
       final language = locale?.languageCode ?? 'pt';
       final outcome = await controller.generate(language: language);
       if (!context.mounted) return;
-      switch (outcome) {
-        case GenerateOutcome.subscriptionRequired:
-          ref.invalidate(subscriptionProvider);
-          await showSubscriptionRequiredDialog(context, ref);
-        case GenerateOutcome.failed:
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.errCannotStartGeneration)),
-          );
-        case GenerateOutcome.limitReached:
-        case GenerateOutcome.cycleInProgress:
-          ref.invalidate(planProgressProvider);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                outcome == GenerateOutcome.limitReached
-                    ? context.l10n.newPlanLimitReached
-                    : context.l10n.newPlanLocked,
-              ),
-            ),
-          );
-        case GenerateOutcome.started:
-        case GenerateOutcome.alreadyRunning:
-          break;
-      }
+      await handleGenerateOutcome(context, ref, outcome);
     }
 
     final l = context.l10n;
@@ -112,9 +89,9 @@ class NoWorkoutCard extends ConsumerWidget {
                           // Botão desabilitado é cinza: spinner branco sumiria.
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(width: 12),

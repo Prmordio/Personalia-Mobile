@@ -5,6 +5,9 @@ import '../../core/l10n/l10n.dart';
 import '../../features/home/state/feature_access.dart';
 import '../remote_config/feature_flags.dart';
 
+/// Espaço no fim das listas das abas para o FAB não cobrir o último item (além do inset).
+const fabListBottomPadding = 88.0;
+
 class AppShell extends ConsumerWidget {
   const AppShell({
     super.key,

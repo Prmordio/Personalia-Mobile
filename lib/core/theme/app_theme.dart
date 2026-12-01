@@ -12,6 +12,15 @@ class AppColors {
   static const background = Color(0xFFF7F7FA);
   static const surface = Color(0xFFFFFFFF);
   static const error = Color(0xFFD64545);
+
+  /// Sucesso/positivo (chip "Treino feito", assiduidade ótima). AA sobre `surface` nos dois temas.
+  static const successLight = Color(0xFF2E7D4F);
+  static const successDark = Color(0xFF8BD8A0);
+}
+
+/// Papéis de cor do app que o `ColorScheme` não tem.
+extension AppColorScheme on ColorScheme {
+  Color get success => brightness == Brightness.dark ? AppColors.successDark : AppColors.successLight;
 }
 
 class AppTheme {

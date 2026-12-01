@@ -76,6 +76,9 @@ class PerformanceInterceptor extends Interceptor {
       'tips',
       'training-preferences',
       'whatsapp',
+      // Home (ADR 0001): endpoints carregados em paralelo, medidos separadamente.
+      'weekly-summary',
+      'plan-progress',
     };
     return Uri(
       scheme: uri.scheme,

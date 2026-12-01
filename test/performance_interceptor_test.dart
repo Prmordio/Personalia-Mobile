@@ -41,6 +41,16 @@ void main() {
       'https://api.test/app/workout/_',
     );
   });
+  test('home endpoints keep their fixed path segments', () {
+    expect(
+      PerformanceInterceptor.sanitizedUrl(Uri.parse('https://api.test/app/reports/weekly-summary')),
+      'https://api.test/app/reports/weekly-summary',
+    );
+    expect(
+      PerformanceInterceptor.sanitizedUrl(Uri.parse('https://api.test/app/workout/plan-progress')),
+      'https://api.test/app/workout/plan-progress',
+    );
+  });
   for (final status in [200, 500]) {
     test('metric stops once and records HTTP $status', () async {
       final metric = _Metric();

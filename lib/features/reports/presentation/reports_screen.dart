@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_shell.dart';
 import '../data/reports_api.dart';
+import '../domain/weekly_comparison.dart';
+import 'report_format.dart';
 import 'widgets/report_charts.dart';
 import 'widgets/report_scaffold.dart';
 
@@ -16,11 +19,27 @@ class ReportsScreen extends ConsumerWidget {
     final summaryAsync = ref.watch(weeklySummaryProvider);
     final l = context.l10n;
 
+    final accent = Theme.of(context).colorScheme.secondary;
     final reports = [
-      (l.reportLoadEvolution, l.reportLoadEvolutionDesc, Icons.trending_up, '/reports/load-evolution'),
+      (
+        l.reportLoadEvolution,
+        l.reportLoadEvolutionDesc,
+        Icons.trending_up,
+        '/reports/load-evolution',
+      ),
       (l.reportBody, l.reportBodyDesc, Icons.monitor_weight, '/reports/body'),
-      (l.reportVolume, l.reportVolumeDesc, Icons.fitness_center, '/reports/volume'),
-      (l.reportFrequency, l.reportFrequencyDesc, Icons.calendar_month, '/reports/frequency'),
+      (
+        l.reportVolume,
+        l.reportVolumeDesc,
+        Icons.fitness_center,
+        '/reports/volume',
+      ),
+      (
+        l.reportFrequency,
+        l.reportFrequencyDesc,
+        Icons.calendar_month,
+        '/reports/frequency',
+      ),
     ];
 
     return Scaffold(
@@ -28,7 +47,7 @@ class ReportsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(weeklySummaryProvider),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, fabListBottomPadding),
           children: [
             summaryAsync.when(
               data: (summary) => _WeeklySummaryCard(summary: summary),
@@ -44,12 +63,15 @@ class ReportsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text(l.reportsYourReports, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(
+              l.reportsYourReports,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
             const SizedBox(height: 8),
             for (final (title, description, icon, route) in reports)
               Card(
                 child: ListTile(
-                  leading: Icon(icon, color: AppColors.orange),
+                  leading: Icon(icon, color: accent),
                   title: Text(title),
                   subtitle: Text(description),
                   trailing: const Icon(Icons.chevron_right),
@@ -58,7 +80,7 @@ class ReportsScreen extends ConsumerWidget {
               ),
             Card(
               child: ListTile(
-                leading: const Icon(Icons.picture_as_pdf, color: AppColors.orange),
+                leading: Icon(Icons.picture_as_pdf, color: accent),
                 title: Text(l.reportPlanPdf),
                 subtitle: Text(l.reportPlanPdfDesc),
                 trailing: const Icon(Icons.download),
@@ -79,7 +101,7 @@ class _WeeklySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final evolution = summary.tonnageEvolutionPercentage;
+    final fmt = ReportFormat.of(context);
     return ReportCard(
       title: l.weeklySummaryTitle,
       subtitle: summary.weekPeriod.isEmpty ? null : summary.weekPeriod,
@@ -88,22 +110,77 @@ class _WeeklySummaryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              StatTile(value: '${summary.workoutsExecuted}/${summary.workoutsPlanned}', label: l.statWorkouts),
-              StatTile(value: '${summary.trainingTimeMinutes.round()} min', label: l.statTime),
-              StatTile(value: '${summary.totalTonnageKg.round()} kg', label: l.statTonnage),
+              StatTile(
+                value: l.weeklyWorkoutsValue(
+                  summary.workoutsExecuted,
+                  summary.workoutsPlanned,
+                ),
+                label: l.statWorkouts,
+              ),
+              StatTile(
+                value: '${summary.trainingTimeMinutes.round()} min',
+                label: l.statTime,
+              ),
+              StatTile(
+                value: fmt.kg(summary.totalTonnageKg.round()),
+                label: l.statTonnage,
+              ),
             ],
           ),
-          if (evolution != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              evolution >= 0
-                  ? l.tonnageEvolutionUp(evolution.toStringAsFixed(0))
-                  : l.tonnageEvolutionDown(evolution.toStringAsFixed(0)),
-              style: TextStyle(color: evolution >= 0 ? Colors.green.shade700 : AppColors.error),
-            ),
-          ],
+          _WeeklyComparisonLine(comparison: resolveWeeklyComparison(summary)),
         ],
       ),
     );
+  }
+}
+
+/// Comparação de tonelagem: ícone + texto em `onSurface` (sem emoji nem vermelho, porque
+/// cair a tonelagem numa semana não é necessariamente ruim).
+class _WeeklyComparisonLine extends StatelessWidget {
+  const _WeeklyComparisonLine({required this.comparison});
+  final WeeklyComparison comparison;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final Widget line;
+    switch (comparison) {
+      case WeeklyComparisonHidden():
+        return const SizedBox.shrink();
+      case WeeklyComparisonNotYet():
+        line = Text(
+          l.weeklyCompareNotYet,
+          style: TextStyle(color: scheme.onSurfaceVariant),
+        );
+      case WeeklyComparisonChange(
+        :final percentage,
+        :final samePeriod,
+        :final isUp,
+      ):
+        final pct = percentage.toStringAsFixed(0);
+        final text = switch ((samePeriod, isUp)) {
+          (true, true) => l.tonnageEvolutionSamePeriodUp(pct),
+          (true, false) => l.tonnageEvolutionSamePeriodDown(pct),
+          (false, true) => l.tonnageEvolutionUp(pct),
+          (false, false) => l.tonnageEvolutionDown(pct),
+        };
+        line = Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                isUp ? Icons.trending_up : Icons.trending_down,
+                size: 18,
+                color: scheme.onSurface,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(text, style: TextStyle(color: scheme.onSurface)),
+            ),
+          ],
+        );
+    }
+    return Padding(padding: const EdgeInsets.only(top: 12), child: line);
   }
 }

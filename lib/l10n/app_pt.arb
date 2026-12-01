@@ -143,12 +143,11 @@
   "biometricConfirmPrompt": "Confirme para ativar o login por biometria",
   "biometricLoginPrompt": "Entre no PersonalIA",
   "menuTitle": "Menu",
-  "menuCurrentWorkout": "Meu Treino Atual",
+  "menuCurrentWorkout": "Meu plano",
   "menuHistory": "Histórico",
   "menuSearchMachine": "Pesquisar máquina",
-  "menuAskDoubt": "Tirar dúvidas",
-  "menuUpdateProfile": "Atualizar Meu Perfil",
-  "menuTrainingPreferences": "Preferências de Treino",
+  "menuUpdateProfile": "Meu perfil",
+  "menuTrainingPreferences": "Preferências de treino",
   "menuAppearance": "Aparência",
   "menuLanguage": "Idioma",
   "menuLogout": "Sair",
@@ -351,7 +350,7 @@
   "errCannotStartGeneration": "Não foi possível iniciar a geração. Tente novamente.",
   "workoutDoneToday": "Treino concluído hoje! ✅",
   "workoutInProgress": "Treino em andamento",
-  "workoutStart": "Iniciar Treino",
+  "workoutStart": "Começar treino",
   "workoutStatusInProgress": "● Em andamento",
   "workoutExerciseCount": "{count}/{total} exercícios",
   "@workoutExerciseCount": {
@@ -366,7 +365,7 @@
   },
   "workoutRestDay": "Hoje é dia de descanso. 😴",
   "btnTrainAgain": "Treinar novamente",
-  "btnContinueWorkout": "Continuar Treino",
+  "btnContinueWorkout": "Continuar treino",
   "btnSwitchWorkout": "Trocar treino",
   "chooseWorkoutDayTitle": "Qual treino você quer fazer hoje?",
   "exercisesCount": "{n} exercícios",
@@ -378,14 +377,8 @@
     }
   },
   "errLoadTodayWorkout": "Não foi possível carregar o treino de hoje.",
-  "viewPlanTitle": "Visualizar Plano",
-  "viewPlanDesc": "Veja todos os dias do seu treino e os exercícios de cada um.",
-  "viewPlanButton": "Visualizar plano",
-  "progressTitle": "Sua Evolução",
-  "progressAddMeasures": "Toque para inserir seu peso e altura.",
   "progressWeight": "Peso",
   "progressHeight": "Altura",
-  "progressLast90Days": "Últimos 90 dias",
   "updateMeasuresTitle": "Atualizar medidas",
   "weightLabel": "Peso (kg)",
   "heightLabel": "Altura (cm)",
@@ -501,7 +494,7 @@
   "moodCustomHelper": "Ex: 🥵 Destruído!",
   "btnGenerateCard": "Gerar card do treino",
   "btnFinishWithoutCard": "Finalizar sem card",
-  "currentWorkoutTitle": "Meu Treino Atual",
+  "currentWorkoutTitle": "Meu plano",
   "currentWorkoutNoWorkout": "Nenhum treino ativo.",
   "currentWorkoutPlanLabel": "Seu plano",
   "currentWorkoutDaysExercises": "{days} dias de treino · {exercises} exercícios",
@@ -561,7 +554,7 @@
   "reportBody": "Medidas corporais",
   "reportBodyDesc": "Peso, IMC e histórico de pesagens",
   "reportVolume": "Volume de treino",
-  "reportVolumeDesc": "Tonelagem levantada em cada treino",
+  "reportVolumeDesc": "Volume estimado de cada treino",
   "reportFrequency": "Frequência",
   "reportFrequencyDesc": "Calendário do mês e treinos por semana",
   "reportPlanPdf": "Plano de treino (PDF)",
@@ -570,7 +563,7 @@
   "weeklySummaryTitle": "Resumo da semana",
   "statWorkouts": "Treinos",
   "statTonnage": "Tonelagem",
-  "tonnageEvolutionUp": "📈 +{pct}% de tonelagem vs. semana passada",
+  "tonnageEvolutionUp": "+{pct}% de tonelagem vs. semana passada",
   "@tonnageEvolutionUp": {
     "placeholders": {
       "pct": {
@@ -578,7 +571,7 @@
       }
     }
   },
-  "tonnageEvolutionDown": "📉 {pct}% de tonelagem vs. semana passada",
+  "tonnageEvolutionDown": "{pct}% de tonelagem vs. semana passada",
   "@tonnageEvolutionDown": {
     "placeholders": {
       "pct": {
@@ -1031,22 +1024,10 @@
   "offlineBanner": "Você está offline. O treino continua e sincroniza quando a conexão voltar.",
   "liveActivityHintMessage": "Ative as Atividades ao Vivo para ver o cronômetro na tela de bloqueio e na Dynamic Island.",
   "liveActivityHintDismiss": "Não mostrar de novo",
-  "planProgressTitle": "Seu plano de 3 meses",
   "planProgressCompletion": "{percent}% do plano concluído",
   "@planProgressCompletion": {
     "placeholders": {
       "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "planProgressGoal": "Meta: {perWeek}x por semana · {weeks} semanas",
-  "@planProgressGoal": {
-    "placeholders": {
-      "perWeek": {
-        "type": "int"
-      },
-      "weeks": {
         "type": "int"
       }
     }
@@ -1069,7 +1050,6 @@
       }
     }
   },
-  "planProgressCycleDone": "🏆 Ciclo concluído! Gere um novo plano para continuar evoluindo.",
   "planProgressRenewed": "Assinatura renovada: você já pode gerar um novo plano.",
   "planProgressGenerationsLeft": "{remaining} de {limit} gerações disponíveis este mês",
   "@planProgressGenerationsLeft": {
@@ -1083,7 +1063,6 @@
     }
   },
   "newPlanButton": "Gerar novo plano",
-  "newPlanSwapButton": "Não gostei, gerar outro plano",
   "newPlanGenerating": "Gerando seu novo plano…",
   "newPlanFailed": "Não foi possível gerar o novo plano. Seu plano atual foi mantido.",
   "newPlanConfirmTitle": "Gerar novo plano?",
@@ -1091,5 +1070,264 @@
   "newPlanConfirmAction": "Gerar",
   "newPlanLimitReached": "Você atingiu o limite de 3 planos gerados este mês.",
   "newPlanLocked": "Seu plano está em andamento. Um novo plano é liberado ao concluir o ciclo de 3 meses ou ao renovar a assinatura.",
-  "errLoadPlanProgress": "Não foi possível carregar o progresso do plano."
+  "errLoadPlanProgress": "Não foi possível carregar o progresso do plano.",
+  "tonnageEvolutionSamePeriodUp": "+{pct}% de tonelagem vs. o mesmo período da semana passada",
+  "@tonnageEvolutionSamePeriodUp": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "tonnageEvolutionSamePeriodDown": "{pct}% de tonelagem vs. o mesmo período da semana passada",
+  "@tonnageEvolutionSamePeriodDown": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreeting": "{period, select, morning{Bom dia} afternoon{Boa tarde} other{Boa noite}}",
+  "@homeGreeting": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingWithName": "{greeting}, {name}",
+  "@homeGreetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodayOverline": "Treino de hoje",
+  "homeViewPlan": "Ver plano",
+  "homeExercisesDone": "{done} de {total} exercícios feitos",
+  "@homeExercisesDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDoneChip": "Treino feito",
+  "homeDoneMessage": "Bom trabalho. Agora é hora de recuperar.",
+  "homeRestOverline": "Hoje é descanso",
+  "homeRestTitle": "Dia de descanso",
+  "homeRestMessage": "Descansar também faz parte do treino. Amanhã: {next}.",
+  "@homeRestMessage": {
+    "placeholders": {
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRestMessageNoNext": "Descansar também faz parte do treino.",
+  "homeRestTrainAnyway": "Treinar mesmo assim",
+  "homeWeekTitle": "Sua semana",
+  "homeWeekCount": "{done} de {goal} treinos",
+  "@homeWeekCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeekPlanWeek": "Semana {week} de {total} do seu plano",
+  "@homeWeekPlanWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeekPlanNotStarted": "Seu plano começa no primeiro treino",
+  "homeWeekPlanDone": "Plano concluído",
+  "homeWeekSemantics": "Sua semana: {done} de {goal} treinos. Toque para ver a frequência.",
+  "@homeWeekSemantics": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeekDayDone": "{weekday}: treino feito",
+  "@homeWeekDayDone": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekDayPending": "{weekday}: sem treino",
+  "@homeWeekDayPending": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekDayToday": "{day}, hoje",
+  "@homeWeekDayToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTipReadMore": "Ler mais",
+  "homeTipReadLess": "Ler menos",
+  "homeCycleDoneOverline": "Ciclo concluído",
+  "homeCycleDoneTitle": "Você completou as {weeks} semanas!",
+  "@homeCycleDoneTitle": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCycleDoneBody": "Gere um plano novo para continuar evoluindo.",
+  "homeLockedTitle": "Assine para liberar seus treinos",
+  "homeLockedBody": "Seu plano continua salvo. Assine e volte a treinar com ele.",
+  "homeLockedOverline": "Assinatura",
+  "homeErrorHint": "Confira sua conexão e tente de novo.",
+  "homeLoadingSemantics": "Carregando seu treino",
+  "subscriptionTrialEndsSoon": "{days, plural, =1{Seu período grátis termina amanhã} other{Seu período grátis termina em {days} dias}}",
+  "@subscriptionTrialEndsSoon": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTrialEndsToday": "Seu período grátis termina hoje",
+  "subscriptionTrialEndsSoonBody": "Assine para não perder seu plano.",
+  "planMenuTooltip": "Mais opções do plano",
+  "planMenuRegenerate": "Gerar outro plano",
+  "planMenuDownloadPdf": "Baixar plano em PDF",
+  "newPlanLockedShort": "Liberado ao concluir o ciclo ou renovar a assinatura",
+  "planProgressWeek": "Semana {week} de {total}",
+  "@planProgressWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressCount": "{done} de {total} treinos",
+  "@planProgressCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "planAdherenceLevel": "{level, select, good{Ótima} ok{Regular} other{Baixa}}",
+  "@planAdherenceLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "planAdherenceSummary": "{label}: {pct}% · {level}",
+  "@planAdherenceSummary": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "newPlanGeneratingHint": "Pode levar alguns minutos. Avisamos quando ficar pronto.",
+  "weeklyCompareNotYet": "A comparação com a semana passada aparece a partir do 2º treino.",
+  "weeklyWorkoutsValue": "{done} de {total}",
+  "@weeklyWorkoutsValue": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reportBodyUpdatedAt": "Atualizado em {date}",
+  "@reportBodyUpdatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportBodyEmptyHint": "Adicione seu peso e altura para acompanhar sua evolução.",
+  "measuresPurposeNote": "Usamos suas medidas só para ajustar seu treino e seus relatórios.",
+  "measuresUpdateButton": "Atualizar medidas",
+  "menuSectionTraining": "Treino",
+  "menuSectionAccount": "Conta",
+  "menuSectionApp": "Aplicativo",
+  "menuSubscription": "Assinatura",
+  "menuSubscriptionActive": "Ativa · renova em {date}",
+  "@menuSubscriptionActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSubscriptionActiveNoDate": "Ativa",
+  "menuSubscriptionTrial": "Período grátis · até {date}",
+  "@menuSubscriptionTrial": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSubscriptionPending": "Pagamento pendente · atualize até {date}",
+  "@menuSubscriptionPending": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSubscriptionCanceled": "Renovação cancelada · acesso até {date}",
+  "@menuSubscriptionCanceled": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSubscriptionInactive": "Sem assinatura ativa"
 }
