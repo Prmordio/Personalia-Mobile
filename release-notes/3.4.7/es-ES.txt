@@ -1,0 +1,3 @@
+- "Tu semana" y la semana de tu plan ahora siguen la zona horaria de tu móvil, incluso cuando viajas.
+- El día de hoy, la comparación con la semana pasada y la "Semana X de 12" son más precisos si vives fuera del horario de Brasilia.
+- Correcciones y mejoras de estabilidad y rendimiento.
