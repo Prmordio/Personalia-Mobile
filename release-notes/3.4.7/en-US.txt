@@ -1,0 +1,3 @@
+- "Your week" and your plan week now follow your phone's time zone, even when you travel.
+- Today's date, the comparison with last week and "Week X of 12" are now more accurate if you live outside Brasília time.
+- Bug fixes, stability and performance improvements.
