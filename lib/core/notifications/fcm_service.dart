@@ -83,20 +83,29 @@ class FcmService {
   ) async {
     try {
       final token = await _messaging.getToken();
+      final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+      debugPrint('[FCM] getToken ($platform) returned: ${token != null ? "${token.substring(0, 20)}..." : "NULL"}');
+
       if (token != null) {
-        final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+        debugPrint('[FCM] Registering token with callback... platform=$platform');
         await callback(token, platform);
+        debugPrint('[FCM] ✅ Token registered successfully');
+      } else {
+        debugPrint('[FCM] ❌ getToken() returned NULL on $platform');
       }
+
       _messaging.onTokenRefresh.listen((newToken) async {
         try {
           final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+          debugPrint('[FCM] Token refresh ($platform): ${newToken.substring(0, 20)}...');
           await callback(newToken, platform);
+          debugPrint('[FCM] ✅ Refresh token registered successfully');
         } catch (e) {
-          debugPrint('[FCM] onTokenRefresh callback failed: $e');
+          debugPrint('[FCM] ❌ onTokenRefresh callback failed: $e');
         }
       });
     } catch (e) {
-      debugPrint('[FCM] registerToken failed: $e');
+      debugPrint('[FCM] ❌ registerToken failed: $e');
     }
   }
 
