@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../features/account/presentation/edit_profile_screen.dart';
 import '../../features/assistant/presentation/assistant_chat_screen.dart';
 import '../../features/account/presentation/edit_training_preferences_screen.dart';
@@ -12,6 +13,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/onboarding/data/onboarding_api.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/paywall/presentation/paywall_route.dart';
 import '../../features/referral/presentation/referral_screen.dart';
 import '../../features/reports/presentation/body_report_screen.dart';
 import '../../features/reports/presentation/frequency_report_screen.dart';
@@ -113,6 +115,18 @@ GoRouter buildRouter({
             builder: (context, state) => const MenuScreen(),
           ),
         ],
+      ),
+      // Paywall fora do onboarding (Home, Menu, "assinatura necessária"): tela cheia que
+      // sobe como diálogo e devolve um PaywallOutcome a quem abriu.
+      GoRoute(
+        path: '/paywall',
+        pageBuilder: (context, state) => MaterialPage<PaywallOutcome>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: PaywallRoutePage(
+            source: normalizePaywallSource(state.uri.queryParameters['source']),
+          ),
+        ),
       ),
       // Histórico saiu do rodapé (virou item do Menu): tela cheia com voltar.
       GoRoute(

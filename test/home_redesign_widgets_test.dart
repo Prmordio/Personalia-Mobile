@@ -696,6 +696,68 @@ void main() {
     );
 
     testWidgets(
+      'done_switch_workout_opens_day_picker_and_sets_today_override',
+      (tester) async {
+        final completed = CompletedWorkoutSession(
+          dayName: 'Treino A',
+          completedAt: DateTime.now(),
+          duration: const Duration(minutes: 52),
+          completedCount: 8,
+          totalCount: 8,
+        );
+        String? navigatedTo;
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Scaffold(
+                body: TodayWorkoutCard(
+                  todayAsync: AsyncValue.data(_today()),
+                  plan: _plan(),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/workout/today',
+              builder: (_, _) {
+                navigatedTo = '/workout/today';
+                return const Scaffold(body: Text('Today'));
+              },
+            ),
+          ],
+        );
+
+        final container = ProviderContainer(
+          overrides: _heroOverrides(completed: completed),
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text(l.btnSwitchWorkout));
+        await tester.pumpAndSettle();
+        expect(find.text(l.chooseWorkoutDayTitle), findsOneWidget);
+
+        await tester.tap(find.text('Treino B'));
+        await tester.pumpAndSettle();
+
+        expect(container.read(todayDayOverrideProvider)?.dayName, 'Treino B');
+        expect(navigatedTo, '/workout/today');
+      },
+    );
+
+    testWidgets(
       'rest_train_anyway_opens_day_picker_and_sets_today_override',
       (tester) async {
         String? navigatedTo;

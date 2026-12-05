@@ -15,6 +15,10 @@ void main() {
       AppTelemetry.screenName('/workout/execution-analysis'),
       '/workout/execution-analysis',
     );
+    expect(
+      AppTelemetry.screenName('/paywall?source=onboarding'),
+      '/paywall',
+    );
   });
 
   test('event params only carry strings and numbers within Analytics limits', () {

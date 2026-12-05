@@ -10,6 +10,7 @@ class FeatureFlags {
   const FeatureFlags({
     this.assistantEnabled = true,
     this.executionAnalysisEnabled = true,
+    this.loadProgressionEnabled = true,
     this.maintenanceMessage = '',
   });
 
@@ -20,11 +21,18 @@ class FeatureFlags {
     executionAnalysisEnabled: parseFlag(
       config.getString(RemoteConfigKeys.executionAnalysisEnabled),
     ),
+    loadProgressionEnabled: parseFlag(
+      config.getString(RemoteConfigKeys.loadProgressionEnabled),
+    ),
     maintenanceMessage: config.getString(RemoteConfigKeys.maintenanceMessage),
   );
 
   final bool assistantEnabled;
   final bool executionAnalysisEnabled;
+
+  /// ADR 0003: sugestão de carga, celebração de PR e resumo de PRs. `false` volta ao
+  /// comportamento de antes da feature, mesmo que o backend já mande os campos.
+  final bool loadProgressionEnabled;
   final String maintenanceMessage;
 
   /// Texto do aviso no idioma do app, ou null quando não há aviso.

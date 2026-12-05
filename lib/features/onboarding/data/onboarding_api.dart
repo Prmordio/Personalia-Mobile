@@ -83,6 +83,7 @@ class OnboardingStatus {
   OnboardingStatus({
     required this.profile,
     required this.disclaimerAccepted,
+    this.guardianAcknowledged,
     required this.anamnesis,
     required this.trainingPreferences,
     required this.nextStep,
@@ -90,6 +91,10 @@ class OnboardingStatus {
   });
   final OnboardingProfile profile;
   final bool disclaimerAccepted;
+
+  /// Aceite dos responsáveis gravado com o `user_id` (contrato `onboarding` 1.1.0);
+  /// `null` sem aceite por `user_id` ou em backend antigo.
+  final bool? guardianAcknowledged;
   final OnboardingAnamnesis? anamnesis;
   final OnboardingTrainingPreferences? trainingPreferences;
   final String nextStep;
@@ -98,6 +103,7 @@ class OnboardingStatus {
   factory OnboardingStatus.fromJson(Map<String, dynamic> json) => OnboardingStatus(
         profile: OnboardingProfile.fromJson(json['profile']),
         disclaimerAccepted: json['disclaimerAccepted'] ?? false,
+        guardianAcknowledged: json['guardianAcknowledged'] is bool ? json['guardianAcknowledged'] as bool : null,
         anamnesis: json['anamnesis'] != null ? OnboardingAnamnesis.fromJson(json['anamnesis']) : null,
         trainingPreferences:
             json['trainingPreferences'] != null ? OnboardingTrainingPreferences.fromJson(json['trainingPreferences']) : null,
@@ -111,6 +117,18 @@ class OnboardingStatus {
 class OnboardingValidationException implements Exception {
   OnboardingValidationException(this.errors);
   final Map<String, String> errors;
+}
+
+/// 400 `{ code: "AGE_BELOW_MINIMUM" }`: o backend recusou a data de nascimento e não gravou
+/// nada da requisição. É o único sinal que mostra o bloqueio por idade (nunca só a validação
+/// local). A idade e a data não são guardadas aqui.
+class AgeBelowMinimumException implements Exception {
+  const AgeBelowMinimumException();
+}
+
+/// 400 `{ code: "GUARDIAN_ACK_REQUIRED" }`: menor de 18 sem a ciência dos responsáveis.
+class GuardianAckRequiredException implements Exception {
+  const GuardianAckRequiredException();
 }
 
 /// Conflito de unicidade (409 `{ field, message }`), ex: email ou CPF já cadastrado.
@@ -149,8 +167,14 @@ class OnboardingApi {
         }));
   }
 
-  Future<void> acceptDisclaimer({required bool accepted, required String cpf}) async {
-    await _handle(() => _dio.put('/app/onboarding/disclaimer', data: {'accepted': accepted, 'cpf': cpf}));
+  /// `cpf` só vai se tiver valor (opcional desde o contrato 1.1.0); `guardianAcknowledged`
+  /// só vai quando marcado (menores de 18).
+  Future<void> acceptDisclaimer({required bool accepted, String? cpf, bool guardianAcknowledged = false}) async {
+    await _handle(() => _dio.put('/app/onboarding/disclaimer', data: {
+          'accepted': accepted,
+          if (cpf != null && cpf.isNotEmpty) 'cpf': cpf,
+          if (guardianAcknowledged) 'guardianAcknowledged': true,
+        }));
   }
 
   Future<void> saveAnamnesis({
@@ -195,6 +219,12 @@ class OnboardingApi {
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       final data = e.response?.data;
+      if (status == 400 && data is Map && data['code'] == 'AGE_BELOW_MINIMUM') {
+        throw const AgeBelowMinimumException();
+      }
+      if (status == 400 && data is Map && data['code'] == 'GUARDIAN_ACK_REQUIRED') {
+        throw const GuardianAckRequiredException();
+      }
       if (status == 400 && data is Map && data['errors'] is Map) {
         throw OnboardingValidationException(Map<String, String>.from(data['errors']));
       }

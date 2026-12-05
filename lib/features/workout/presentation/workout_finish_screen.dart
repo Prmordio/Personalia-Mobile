@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../state/workout_session_cache.dart';
 import '../state/workout_live_activity.dart';
+import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/telemetry/app_telemetry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import '../../home/data/app_api.dart';
 import '../data/workout_summary.dart';
 import '../state/active_workout_session.dart';
 import '../state/completed_workout_session.dart';
+import 'widgets/pr_summary_section.dart';
 import 'workout_card_screen.dart';
 import '../state/review_prompt.dart';
 
@@ -103,6 +105,8 @@ class _WorkoutFinishScreenState extends ConsumerState<WorkoutFinishScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     final mood = _effectiveMood;
+    final cache = ref.read(workoutSessionCacheProvider);
+    final id = widget.summary.sessionId ?? cache.activeId;
     bool synced;
     try {
       synced = await _saveToBackend(mood);
@@ -117,6 +121,34 @@ class _WorkoutFinishScreenState extends ConsumerState<WorkoutFinishScreen> {
       return;
     }
     if (!mounted) return;
+    // ADR 0003 (US4): `personalRecords[]` só existe quando a sessão sincronizou de fato —
+    // sem rede, a gente nem sabe se houve PR, então não mostra nada (nunca um "sem PR hoje").
+    if (synced &&
+        id != null &&
+        ref.read(featureFlagsProvider).loadProgressionEnabled) {
+      final result = cache.finishResult(id);
+      final records = SessionPersonalRecord.listFrom(
+        result?['personalRecords'],
+      );
+      if (records.isNotEmpty && mounted) {
+        AppTelemetry.instance.event('workout_summary_pr_section_viewed', {
+          'prCount': records.length,
+        });
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            content: PrSummarySection(records: records),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(context.l10n.continuar),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+      }
+    }
     await ref.read(workoutLiveProvider.notifier).end();
     if (!mounted) return;
     final s = widget.summary;

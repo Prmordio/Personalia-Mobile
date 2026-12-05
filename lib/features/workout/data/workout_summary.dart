@@ -1,5 +1,15 @@
 import '../state/rest_timer_controller.dart';
 
+/// Peso digitado em texto livre (ex. `"50,5 kg"`, `"10kg"`, `"7.5"`) para kg. Mesma
+/// normalização do backend (`parseLogWeightKg`, ADR 0003 D7): troca a vírgula decimal por
+/// ponto ANTES de remover o resto, nunca a remove direto — `"50,5"` tem que virar `50.5`,
+/// não `505`. Texto sem nenhum dígito reconhecível cai em `0`, sem lançar.
+double parseWorkoutWeightKg(String weight) =>
+    double.tryParse(
+      weight.replaceAll(',', '.').replaceAll(RegExp(r'[^0-9.]'), ''),
+    ) ??
+    0;
+
 class ExerciseSummary {
   const ExerciseSummary({
     required this.nome,
@@ -18,8 +28,7 @@ class ExerciseSummary {
   final String? reps;
   final String? observation;
 
-  double get weightValue =>
-      double.tryParse(weight.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
+  double get weightValue => parseWorkoutWeightKg(weight);
   int get repsValue =>
       int.tryParse(RegExp(r'(\d+)').firstMatch(reps ?? '')?.group(1) ?? '0') ??
       0;

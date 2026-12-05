@@ -7,16 +7,30 @@ use `--dart-define=TELEMETRY_ENABLED=true` ou `false` no build.
 ## Eventos implementados
 
 Lista completa, com parâmetros e significado: [FIREBASE-METRICAS.md §4](../../FIREBASE-METRICAS.md).
-Resumo: `login`, `sign_up`, `onboarding_completed`, `workout_started`,
-`workout_completed`, `assistant_message_sent`, `assistant_reply`,
-`assistant_photo_sent`, `paywall_viewed`, `purchase_started`,
-`purchase_cancelled`, `purchase_failed`, `purchase_completed`,
-`restore_completed`, `push_opened`, `update_prompt_dismissed`,
-`update_store_opened`, `screen_view`.
+Resumo: `login`, `sign_up`, `onboarding_age_blocked`, `onboarding_completed`,
+`workout_started`, `workout_completed`, `workout_load_suggestion_shown`,
+`workout_load_suggestion_followed`, `personal_record_achieved`,
+`personal_record_celebration_viewed`, `workout_summary_pr_section_viewed`,
+`assistant_message_sent`,
+`assistant_reply`, `assistant_photo_sent`, `paywall_viewed`,
+`paywall_plan_selected`, `paywall_dismissed`, `purchase_started`,
+`purchase_pending`, `purchase_cancelled`, `purchase_failed`,
+`purchase_completed`, `restore_completed`, `push_opened`,
+`update_prompt_dismissed`, `update_store_opened`, `screen_view`.
+
+Os 5 eventos de progressão de carga/PR (ADR 0003, a partir da 3.6.0) nunca levam
+`exerciseId`/nome do exercício — convenção do app de só mandar valores fechados
+(enums, booleanos, números) para o Analytics.
+
+A rota `/paywall` está na lista de rotas conhecidas (`screen_view`); a origem
+(`?source=`) não vai para o nome da tela, só para o parâmetro `source` dos
+eventos do paywall.
 
 Parâmetros passam por `AppTelemetry.sanitizeParams` e são sempre valores
 fechados (enums, booleanos, números): nunca mensagens, fotos, exercícios, ids ou
-dados de saúde. Rotas são limitadas a nomes conhecidos, sem queries ou IDs.
+dados de saúde. Data de nascimento, idade e CPF nunca são enviados: o app só
+calcula no aparelho os booleanos `is_minor` e `allow_personalized_ads`.
+Rotas são limitadas a nomes conhecidos, sem queries ou IDs.
 O identificador de publicidade está desabilitado.
 
 ## Identidade e segmentos
@@ -26,7 +40,17 @@ roda no início do app, no login/logout e após compra:
 - `user_id` do Analytics e User ID do Crashlytics = JWT `sub` (UUID interno da
   conta, pseudônimo; nunca telefone/email/CPF). Limpo no logout.
 - User properties (espelhadas como custom keys do Crashlytics): `plan`,
-  `has_whatsapp_link`, `training_focus`, `internal_tester`.
+  `has_whatsapp_link`, `training_focus`, `internal_tester`,
+  `allow_personalized_ads`.
+- `plan` (`planOf`): `trial` quando `isFreeTrial || storeTrial != null` — os 7 dias
+  grátis da loja contam como trial, não como pago; `paid` só com assinatura válida
+  e `storeTrial == null`. `willRenew` não entra na decisão: trial com renovação
+  desligada continua `trial` até expirar. Vale também para o tópico FCM
+  (`plan_trial` em vez de `plan_paid`). Decisão de produto em
+  `docs/product/20261202-plano-analytics-trial-loja.md`.
+- Menores de 18 (pela data de nascimento do perfil, calculada no aparelho):
+  `setConsent(adPersonalizationSignalsConsentGranted: false)` e
+  `allow_personalized_ads=false`. Também é aplicado logo após o cadastro.
 - Tópico FCM `plan_<plano>` (apenas um por vez; todos removidos no logout).
 
 Com isso os dados de uso/diagnóstico são **vinculados ao usuário**: o Data safety
@@ -117,5 +141,5 @@ treino em andamento. Campanhas são criadas no console.
 
 Chaves do Remote Config (kill switches `assistant_enabled` e
 `execution_analysis_enabled`, faixa `maintenance_message`, lista
-`internal_tester_email_hashes`): ver
+`internal_tester_email_hashes`, idade mínima `min_user_age`): ver
 [docs/firebase-rotina-e-melhorias.md](../../docs/firebase-rotina-e-melhorias.md) §3.

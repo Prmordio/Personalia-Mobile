@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/home/data/app_api.dart';
 import '../../features/home/state/feature_access.dart';
 import '../../features/onboarding/data/onboarding_api.dart';
+import '../../features/onboarding/domain/age_policy.dart';
 import '../notifications/fcm_service.dart';
 import '../providers.dart';
 import '../remote_config/app_remote_config.dart';
@@ -29,8 +30,14 @@ String? jwtSubject(String token) {
 /// Closed set used for the `plan` user property and the `plan_<x>` FCM topic.
 const userPlans = {'trial', 'paid', 'expired', 'none'};
 
+/// `trial` cobre os dois períodos grátis (o antigo do backend e o da loja): quem está nos
+/// 7 dias da loja ainda não pagou, então não entra em `plan_paid`. `willRenew` não decide
+/// nada — trial com renovação desligada segue `trial` até expirar (ver
+/// docs/product/20261202-plano-analytics-trial-loja.md).
 String planOf(SubscriptionInfo info) {
-  if (info.isValid) return info.isFreeTrial ? 'trial' : 'paid';
+  if (info.isValid) {
+    return info.isFreeTrial || info.storeTrial != null ? 'trial' : 'paid';
+  }
   return info.dueDate != null || info.status != null ? 'expired' : 'none';
 }
 
@@ -41,6 +48,9 @@ abstract interface class UserTelemetrySink {
   void setUser(String? id);
   void setUserProperty(String name, String? value);
   Future<void> setPlanTopic(String? plan);
+
+  /// Ad personalization signals; off for minors. Only a boolean leaves the device.
+  void setAdPersonalizationAllowed(bool allowed);
 }
 
 /// Keeps the telemetry identity in sync with the logged-in account. Runs on app start,
@@ -53,7 +63,8 @@ class UserTelemetrySync {
     required this._internalTesterHashes,
     required this._hashEmail,
     required this._sink,
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final Future<String?> Function() _readToken;
   final Future<SubscriptionInfo> Function() _getSubscription;
@@ -61,6 +72,7 @@ class UserTelemetrySync {
   final Future<Set<String>> Function() _internalTesterHashes;
   final String Function(String email) _hashEmail;
   final UserTelemetrySink _sink;
+  final DateTime Function() _clock;
 
   Future<void> sync() async {
     String? token;
@@ -79,6 +91,9 @@ class UserTelemetrySync {
         _sink.setUserProperty(name, null);
       }
       await _sink.setPlanTopic(null);
+      // Sem conta (logout/antes do login) não sabemos a idade: desligado por padrão, até
+      // o próximo perfil confirmar um adulto (aparelho compartilhado com menor).
+      _sink.setAdPersonalizationAllowed(false);
       return;
     }
     await Future.wait([_syncPlan(), _syncProfile()]);
@@ -99,6 +114,11 @@ class UserTelemetrySync {
       _sink.setUserProperty(
         'has_whatsapp_link',
         (phone != null && phone.isNotEmpty).toString(),
+      );
+      // Birth date stays on the device: only "minor or not" decides the ad signals.
+      final birthDate = parseBrDate(status.profile.birthDate);
+      _sink.setAdPersonalizationAllowed(
+        birthDate == null || !isMinorAt(birthDate, _clock()),
       );
       final focus = status.trainingPreferences?.trainingFocus;
       _sink.setUserProperty(
@@ -134,6 +154,10 @@ class FirebaseUserTelemetrySink implements UserTelemetrySink {
 
   @override
   Future<void> setPlanTopic(String? plan) => _setPlanTopic(plan);
+
+  @override
+  void setAdPersonalizationAllowed(bool allowed) =>
+      AppTelemetry.instance.setAdPersonalizationAllowed(allowed);
 }
 
 final userTelemetrySyncProvider = Provider<UserTelemetrySync>((ref) {

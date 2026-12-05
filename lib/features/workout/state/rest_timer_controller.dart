@@ -46,6 +46,8 @@ class RestTimerState {
     this.observation = '',
     this.finished = false,
     this.elapsed = 0,
+    this.isPersonalRecord = false,
+    this.previousMaxKg,
   });
   final int remaining;
   final int completedSets;
@@ -54,6 +56,12 @@ class RestTimerState {
   final String observation;
   final bool finished;
   final int elapsed;
+
+  /// PR detectado na última resposta do `PUT .../exercises/:logId` (ADR 0003). Ephemeral de
+  /// propósito — não entra em [toCache]/[fromCache]: um exercício restaurado de um cache frio
+  /// nunca deve re-celebrar algo que já foi mostrado numa sessão anterior do app.
+  final bool isPersonalRecord;
+  final double? previousMaxKg;
 
   Map<String, dynamic> toCache() => {
     'remaining': remaining,
@@ -92,6 +100,10 @@ class RestTimerState {
     observation: observation ?? this.observation,
     finished: finished ?? this.finished,
     elapsed: elapsed ?? this.elapsed,
+    // PR não é tocado por nenhum caminho que usa copyWith (setWeight, cronômetro etc.) —
+    // só `setPersonalRecord`/`acknowledgePersonalRecord` o mudam, de propósito.
+    isPersonalRecord: isPersonalRecord,
+    previousMaxKg: previousMaxKg,
   );
 }
 
@@ -328,6 +340,41 @@ class RestTimerNotifier extends StateNotifier<RestTimerState> {
     _endTime = null;
     alarm?.cancel(alarmId);
     state = state.copyWith(running: false, finished: true);
+  }
+
+  /// Resultado do `PUT .../exercises/:logId` para o peso recém-finalizado (ADR 0003).
+  void setPersonalRecord({
+    required bool isPersonalRecord,
+    double? previousMaxKg,
+  }) {
+    state = RestTimerState(
+      remaining: state.remaining,
+      completedSets: state.completedSets,
+      running: state.running,
+      weight: state.weight,
+      observation: state.observation,
+      finished: state.finished,
+      elapsed: state.elapsed,
+      isPersonalRecord: isPersonalRecord,
+      previousMaxKg: previousMaxKg,
+    );
+  }
+
+  /// Consumido pela faixa de celebração ao ser exibida — reabrir o exercício depois não
+  /// repete a faixa (ela só dispara de novo após um novo PR genuíno).
+  void acknowledgePersonalRecord() {
+    if (!state.isPersonalRecord) return;
+    state = RestTimerState(
+      remaining: state.remaining,
+      completedSets: state.completedSets,
+      running: state.running,
+      weight: state.weight,
+      observation: state.observation,
+      finished: state.finished,
+      elapsed: state.elapsed,
+      isPersonalRecord: false,
+      previousMaxKg: state.previousMaxKg,
+    );
   }
 
   @override

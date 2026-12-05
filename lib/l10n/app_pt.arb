@@ -181,8 +181,6 @@
   "onboardingEmailTitle": "Qual o seu email?",
   "onboardingEmailHint": "seuemail@exemplo.com",
   "onboardingConfirmDataTitle": "Confira seus dados",
-  "onboardingCpfTitle": "Qual o seu CPF?",
-  "onboardingCpfHint": "000.000.000-00",
   "summaryName": "Nome",
   "summaryCpf": "CPF",
   "summaryTerms": "Termos de uso",
@@ -260,15 +258,6 @@
   "focusUpper": "Membros superiores",
   "focusLower": "Membros inferiores",
   "focusFullBody": "Corpo todo",
-  "freeTrialTitle": "🎁 7 dias grátis liberados, {name}!",
-  "@freeTrialTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "freeTrialSubtitle": "Aproveite pra deixar seu treino pronto e explorar o app à vontade.",
   "generateWorkoutButton": "Gerar meu treino",
   "generatingWorkoutWait": "Isso pode levar alguns minutos.",
   "generatingWorkoutTimeout": "Isso está demorando mais que o normal.",
@@ -390,7 +379,7 @@
   "errOpenPaymentPage": "Não foi possível abrir a página de pagamento.",
   "errGeneratePayment": "Não foi possível gerar o pagamento. Tente novamente.",
   "subscriptionRequiredTitle": "Assinatura necessária",
-  "subscriptionRequiredDesc": "Seu período grátis ou sua assinatura terminou. Assine o PersonalIA para gerar seu treino — depois de pagar, volte aqui e toque em \"Gerar meu treino\" de novo.",
+  "subscriptionRequiredDesc": "Para gerar seu treino, você precisa de uma assinatura ativa.",
   "btnNotNow": "Agora não",
   "todayWorkoutTitle": "Treino de Hoje",
   "todayNoExercises": "Nenhum exercício encontrado para hoje.",
@@ -648,6 +637,75 @@
   "restObservationLabel": "Observação (opcional)",
   "restWeightHint": "Digite o peso para finalizar",
   "restBtnFinishExercise": "Finalizar exercício",
+  "restLoadSuggestion": "🎯 Meta de hoje: {weight} kg",
+  "@restLoadSuggestion": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "restLoadSuggestionUse": "Usar este peso",
+  "restLoadSuggestionSemantics": "Usar peso sugerido, {weight} quilos",
+  "@restLoadSuggestionSemantics": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "prCelebrationTitle": "🏆 Novo recorde!",
+  "prCelebrationBody": "{exercise} · {weight} kg (+{delta})",
+  "@prCelebrationBody": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "prCelebrationSemantics": "Novo recorde em {exercise}: {weight} quilos, {delta} quilos acima do anterior",
+  "@prCelebrationSemantics": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "prCelebrationDismiss": "Fechar aviso de recorde",
+  "prSummaryTitle": "{count, plural, =1{🏆 1 recorde neste treino} other{🏆 {count} recordes neste treino}}",
+  "@prSummaryTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prSummaryItem": "{exercise} · {weight} kg (+{delta})",
+  "@prSummaryItem": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "restCardioLastTime": "Último tempo",
   "restCardioRunning": "Em execução",
   "restCardioTapToStart": "Toque para iniciar",
@@ -689,7 +747,6 @@
   "referralYourCoupon": "Seu cupom",
   "referralShareLink": "Compartilhar link",
   "errLoadReferral": "Não foi possível carregar.",
-  "storePlansTitle": "Assinatura PersonaliA",
   "storeUnavailable": "A loja não está disponível. Tente novamente mais tarde.",
   "storeVerificationFailed": "Não foi possível confirmar a compra. Tente restaurar com a conta que fez a assinatura.",
   "storeAlreadyActive": "Você já tem uma assinatura ativa. Aguarde seu término para mudar de canal.",
@@ -712,7 +769,6 @@
       }
     }
   },
-  "storeAutoRenewalNotice": "A assinatura renova automaticamente. Confira o período e as condições na loja antes de confirmar.",
   "storeTerms": "Termos de uso",
   "storePrivacy": "Política de privacidade",
   "restStatusRest": "Descanso",
@@ -747,8 +803,6 @@
   "workoutFeedbackLabel": "Comentário sobre o treino (opcional)",
   "onboardingProfileFormTitle": "Complete seu cadastro",
   "onboardingProfileFormSubtitle": "Estes dados são necessários para finalizar seu cadastro e gerar seu treino.",
-  "onboardingCpfPrivacy": "Solicitamos o CPF para identificar o titular no registro de aceite dos termos. Ele não é usado para definir seu treino. Consulte nos termos como seus dados são tratados.",
-  "onboardingCpfLabel": "CPF",
   "onboardingProfileFormError": "Confira os campos destacados para continuar.",
   "loginCreateAccount": "Criar conta",
   "onboardingBackToLogin": "Voltar para o login",
@@ -1329,5 +1383,200 @@
       }
     }
   },
-  "menuSubscriptionInactive": "Sem assinatura ativa"
+  "menuSubscriptionInactive": "Sem assinatura ativa",
+  "onboardingAgeBlockedTitle": "O PersonaliA não está disponível para a sua idade",
+  "onboardingAgeBlockedBody": "Por isso, não podemos continuar seu cadastro. Ao sair, apagamos a conta que você acabou de criar e os dados que você informou.",
+  "onboardingAgeBlockedExit": "Sair",
+  "onboardingAgeBlockedExiting": "Saindo…",
+  "onboardingAgeBlockedDone": "Sua conta foi apagada.",
+  "onboardingGuardianConsent": "Sou menor de 18 anos e meus pais ou responsáveis sabem que uso o PersonaliA. Vou treinar com acompanhamento de um profissional na academia.",
+  "onboardingGuardianConsentAnnounce": "Nova confirmação necessária para menores de 18 anos.",
+  "onboardingGuardianConsentRequired": "Marque a confirmação dos seus responsáveis para continuar.",
+  "healthRedFlagNotice": "O PersonaliA não substitui avaliação médica. Se você está grávida, tem problema no coração, fez cirurgia recente ou sente dor forte, fale com um profissional de saúde antes de treinar.",
+  "editProfileBirthDateInvalid": "Essa data de nascimento não pode ser usada. Confira e tente de novo.",
+  "paywallTitle": "Seu personal com IA, todo dia na academia",
+  "paywallPlanSummary": "Tudo pronto para montar seu plano: {days}x/semana · {focus} · {minutes} min",
+  "@paywallPlanSummary": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallBenefitPlan": "Plano de 12 semanas feito para você",
+  "paywallBenefitCamera": "Análise da sua execução pela câmera",
+  "paywallBenefitAssistant": "Assistente e leitor de aparelhos",
+  "paywallBenefitReports": "Relatórios da sua evolução",
+  "paywallPlanMonthly": "Mensal",
+  "paywallPlanYearly": "Anual",
+  "paywallPriceMonthly": "{price}/mês",
+  "@paywallPriceMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPriceYearly": "{price}/ano",
+  "@paywallPriceYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallYearlyPerMonth": "≈ {price}/mês",
+  "@paywallYearlyPerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallYearlySave": "Economize {percent}%",
+  "@paywallYearlySave": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPlanSemantics": "{plan}, {price}{perMonth}{save}",
+  "@paywallPlanSemantics": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "perMonth": {
+        "type": "String"
+      },
+      "save": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallCtaTrial": "Começar 7 dias grátis",
+  "paywallCtaMonthly": "Assinar por {price}/mês",
+  "@paywallCtaMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallCtaYearly": "Assinar por {price}/ano",
+  "@paywallCtaYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallTrialToday": "Hoje: {zero}",
+  "@paywallTrialToday": {
+    "placeholders": {
+      "zero": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallTrialThenMonthly": "A partir de {date}: {price}/mês",
+  "@paywallTrialThenMonthly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallTrialThenYearly": "A partir de {date}: {price}/ano",
+  "@paywallTrialThenYearly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallTrialCompactMonthly": "Hoje: {zero} · depois {price}/mês",
+  "@paywallTrialCompactMonthly": {
+    "placeholders": {
+      "zero": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallTrialCompactYearly": "Hoje: {zero} · depois {price}/ano",
+  "@paywallTrialCompactYearly": {
+    "placeholders": {
+      "zero": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallRenewalNoticeIos": "Renova automaticamente. Cancele até 24 horas antes do fim do período em Ajustes > Assinaturas.",
+  "paywallRenewalNoticeAndroid": "Renova automaticamente. Cancele quando quiser no Google Play > Assinaturas.",
+  "paywallLoading": "Carregando planos",
+  "paywallLoadError": "Não conseguimos carregar os planos agora.",
+  "paywallOffline": "Você está sem internet. Conecte-se para ver os planos.",
+  "paywallVerifying": "Confirmando sua assinatura…",
+  "paywallVerifyDelayedTitle": "Ainda não conseguimos confirmar.",
+  "paywallVerifyDelayedBody": "Sua compra está registrada na loja. Tente de novo em instantes.",
+  "paywallVerifyRetry": "Tentar de novo",
+  "paywallPendingTitle": "Aguardando aprovação",
+  "paywallPendingBody": "Assim que a compra for aprovada, liberamos seu treino. Você não precisa comprar de novo.",
+  "paywallPendingOk": "Entendi",
+  "paywallRestoreNone": "Nenhuma assinatura encontrada nesta conta da loja.",
+  "paywallClose": "Fechar planos",
+  "homeNeverSubscribedTitle": "Seu treino personalizado está a um passo",
+  "homeNeverSubscribedBody": "Escolha um plano e montamos seu treino na hora.",
+  "homeNeverSubscribedCta": "Ver planos",
+  "homePendingTitle": "Aguardando aprovação da compra",
+  "homePendingBody": "Assim que for aprovada, liberamos seu treino.",
+  "homePendingCheck": "Verificar agora",
+  "homePendingStill": "A compra ainda está aguardando aprovação.",
+  "subscriptionTrialRenewsOn": "Sua assinatura começa em {date}",
+  "@subscriptionTrialRenewsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialRenewsBody": "Você pode cancelar quando quiser na {store}.",
+  "@subscriptionTrialRenewsBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSubscriptionStoreTrial": "Período grátis · cobrança a partir de {date}",
+  "@menuSubscriptionStoreTrial": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSubscriptionPurchasePending": "Aguardando aprovação"
 }

@@ -1,0 +1,7 @@
+- Faster sign-up: fewer fields to fill in.
+- New plans screen at the end of sign-up, with a summary of your training, prices and, if you're eligible, a 7-day free trial through your phone's store.
+- Home now lets you know when the first charge after your free trial is coming up and when a purchase is still waiting for approval.
+- New health notice when you tell us about a condition or physical limitation.
+- If you're 16 or 17, sign-up asks you to confirm your parents or guardians are aware.
+- Load suggestion for each exercise based on your history, a celebration when you hit a personal record, and a record summary at the end of your workout.
+- Bug fixes and stability and performance improvements.

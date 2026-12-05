@@ -934,18 +934,6 @@ abstract class AppLocalizations {
   /// **'Confira seus dados'**
   String get onboardingConfirmDataTitle;
 
-  /// No description provided for @onboardingCpfTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Qual o seu CPF?'**
-  String get onboardingCpfTitle;
-
-  /// No description provided for @onboardingCpfHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'000.000.000-00'**
-  String get onboardingCpfHint;
-
   /// No description provided for @summaryName.
   ///
   /// In pt, this message translates to:
@@ -1281,18 +1269,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Corpo todo'**
   String get focusFullBody;
-
-  /// No description provided for @freeTrialTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'🎁 7 dias grátis liberados, {name}!'**
-  String freeTrialTitle(String name);
-
-  /// No description provided for @freeTrialSubtitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aproveite pra deixar seu treino pronto e explorar o app à vontade.'**
-  String get freeTrialSubtitle;
 
   /// No description provided for @generateWorkoutButton.
   ///
@@ -1729,7 +1705,7 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionRequiredDesc.
   ///
   /// In pt, this message translates to:
-  /// **'Seu período grátis ou sua assinatura terminou. Assine o PersonalIA para gerar seu treino — depois de pagar, volte aqui e toque em \"Gerar meu treino\" de novo.'**
+  /// **'Para gerar seu treino, você precisa de uma assinatura ativa.'**
   String get subscriptionRequiredDesc;
 
   /// No description provided for @btnNotNow.
@@ -2614,6 +2590,60 @@ abstract class AppLocalizations {
   /// **'Finalizar exercício'**
   String get restBtnFinishExercise;
 
+  /// No description provided for @restLoadSuggestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'🎯 Meta de hoje: {weight} kg'**
+  String restLoadSuggestion(String weight);
+
+  /// No description provided for @restLoadSuggestionUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar este peso'**
+  String get restLoadSuggestionUse;
+
+  /// No description provided for @restLoadSuggestionSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar peso sugerido, {weight} quilos'**
+  String restLoadSuggestionSemantics(String weight);
+
+  /// No description provided for @prCelebrationTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'🏆 Novo recorde!'**
+  String get prCelebrationTitle;
+
+  /// No description provided for @prCelebrationBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{exercise} · {weight} kg (+{delta})'**
+  String prCelebrationBody(String exercise, String weight, String delta);
+
+  /// No description provided for @prCelebrationSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo recorde em {exercise}: {weight} quilos, {delta} quilos acima do anterior'**
+  String prCelebrationSemantics(String exercise, String weight, String delta);
+
+  /// No description provided for @prCelebrationDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar aviso de recorde'**
+  String get prCelebrationDismiss;
+
+  /// No description provided for @prSummaryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{🏆 1 recorde neste treino} other{🏆 {count} recordes neste treino}}'**
+  String prSummaryTitle(int count);
+
+  /// No description provided for @prSummaryItem.
+  ///
+  /// In pt, this message translates to:
+  /// **'{exercise} · {weight} kg (+{delta})'**
+  String prSummaryItem(String exercise, String weight, String delta);
+
   /// No description provided for @restCardioLastTime.
   ///
   /// In pt, this message translates to:
@@ -2818,12 +2848,6 @@ abstract class AppLocalizations {
   /// **'Não foi possível carregar.'**
   String get errLoadReferral;
 
-  /// No description provided for @storePlansTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Assinatura PersonaliA'**
-  String get storePlansTitle;
-
   /// No description provided for @storeUnavailable.
   ///
   /// In pt, this message translates to:
@@ -2871,12 +2895,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{price}/ano'**
   String storePricePerYear(String price);
-
-  /// No description provided for @storeAutoRenewalNotice.
-  ///
-  /// In pt, this message translates to:
-  /// **'A assinatura renova automaticamente. Confira o período e as condições na loja antes de confirmar.'**
-  String get storeAutoRenewalNotice;
 
   /// No description provided for @storeTerms.
   ///
@@ -2997,18 +3015,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Estes dados são necessários para finalizar seu cadastro e gerar seu treino.'**
   String get onboardingProfileFormSubtitle;
-
-  /// No description provided for @onboardingCpfPrivacy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Solicitamos o CPF para identificar o titular no registro de aceite dos termos. Ele não é usado para definir seu treino. Consulte nos termos como seus dados são tratados.'**
-  String get onboardingCpfPrivacy;
-
-  /// No description provided for @onboardingCpfLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'CPF'**
-  String get onboardingCpfLabel;
 
   /// No description provided for @onboardingProfileFormError.
   ///
@@ -4136,6 +4142,347 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem assinatura ativa'**
   String get menuSubscriptionInactive;
+
+  /// No description provided for @onboardingAgeBlockedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O PersonaliA não está disponível para a sua idade'**
+  String get onboardingAgeBlockedTitle;
+
+  /// No description provided for @onboardingAgeBlockedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por isso, não podemos continuar seu cadastro. Ao sair, apagamos a conta que você acabou de criar e os dados que você informou.'**
+  String get onboardingAgeBlockedBody;
+
+  /// No description provided for @onboardingAgeBlockedExit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get onboardingAgeBlockedExit;
+
+  /// No description provided for @onboardingAgeBlockedExiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saindo…'**
+  String get onboardingAgeBlockedExiting;
+
+  /// No description provided for @onboardingAgeBlockedDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua conta foi apagada.'**
+  String get onboardingAgeBlockedDone;
+
+  /// No description provided for @onboardingGuardianConsent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sou menor de 18 anos e meus pais ou responsáveis sabem que uso o PersonaliA. Vou treinar com acompanhamento de um profissional na academia.'**
+  String get onboardingGuardianConsent;
+
+  /// No description provided for @onboardingGuardianConsentAnnounce.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova confirmação necessária para menores de 18 anos.'**
+  String get onboardingGuardianConsentAnnounce;
+
+  /// No description provided for @onboardingGuardianConsentRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque a confirmação dos seus responsáveis para continuar.'**
+  String get onboardingGuardianConsentRequired;
+
+  /// No description provided for @healthRedFlagNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'O PersonaliA não substitui avaliação médica. Se você está grávida, tem problema no coração, fez cirurgia recente ou sente dor forte, fale com um profissional de saúde antes de treinar.'**
+  String get healthRedFlagNotice;
+
+  /// No description provided for @editProfileBirthDateInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa data de nascimento não pode ser usada. Confira e tente de novo.'**
+  String get editProfileBirthDateInvalid;
+
+  /// No description provided for @paywallTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu personal com IA, todo dia na academia'**
+  String get paywallTitle;
+
+  /// No description provided for @paywallPlanSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo pronto para montar seu plano: {days}x/semana · {focus} · {minutes} min'**
+  String paywallPlanSummary(String days, String focus, String minutes);
+
+  /// No description provided for @paywallBenefitPlan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano de 12 semanas feito para você'**
+  String get paywallBenefitPlan;
+
+  /// No description provided for @paywallBenefitCamera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise da sua execução pela câmera'**
+  String get paywallBenefitCamera;
+
+  /// No description provided for @paywallBenefitAssistant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente e leitor de aparelhos'**
+  String get paywallBenefitAssistant;
+
+  /// No description provided for @paywallBenefitReports.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios da sua evolução'**
+  String get paywallBenefitReports;
+
+  /// No description provided for @paywallPlanMonthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensal'**
+  String get paywallPlanMonthly;
+
+  /// No description provided for @paywallPlanYearly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anual'**
+  String get paywallPlanYearly;
+
+  /// No description provided for @paywallPriceMonthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'{price}/mês'**
+  String paywallPriceMonthly(String price);
+
+  /// No description provided for @paywallPriceYearly.
+  ///
+  /// In pt, this message translates to:
+  /// **'{price}/ano'**
+  String paywallPriceYearly(String price);
+
+  /// No description provided for @paywallYearlyPerMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'≈ {price}/mês'**
+  String paywallYearlyPerMonth(String price);
+
+  /// No description provided for @paywallYearlySave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Economize {percent}%'**
+  String paywallYearlySave(String percent);
+
+  /// No description provided for @paywallPlanSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'{plan}, {price}{perMonth}{save}'**
+  String paywallPlanSemantics(
+    String plan,
+    String price,
+    String perMonth,
+    String save,
+  );
+
+  /// No description provided for @paywallCtaTrial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar 7 dias grátis'**
+  String get paywallCtaTrial;
+
+  /// No description provided for @paywallCtaMonthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinar por {price}/mês'**
+  String paywallCtaMonthly(String price);
+
+  /// No description provided for @paywallCtaYearly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinar por {price}/ano'**
+  String paywallCtaYearly(String price);
+
+  /// No description provided for @paywallTrialToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje: {zero}'**
+  String paywallTrialToday(String zero);
+
+  /// No description provided for @paywallTrialThenMonthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'A partir de {date}: {price}/mês'**
+  String paywallTrialThenMonthly(String date, String price);
+
+  /// No description provided for @paywallTrialThenYearly.
+  ///
+  /// In pt, this message translates to:
+  /// **'A partir de {date}: {price}/ano'**
+  String paywallTrialThenYearly(String date, String price);
+
+  /// No description provided for @paywallTrialCompactMonthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje: {zero} · depois {price}/mês'**
+  String paywallTrialCompactMonthly(String zero, String price);
+
+  /// No description provided for @paywallTrialCompactYearly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje: {zero} · depois {price}/ano'**
+  String paywallTrialCompactYearly(String zero, String price);
+
+  /// No description provided for @paywallRenewalNoticeIos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renova automaticamente. Cancele até 24 horas antes do fim do período em Ajustes > Assinaturas.'**
+  String get paywallRenewalNoticeIos;
+
+  /// No description provided for @paywallRenewalNoticeAndroid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renova automaticamente. Cancele quando quiser no Google Play > Assinaturas.'**
+  String get paywallRenewalNoticeAndroid;
+
+  /// No description provided for @paywallLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando planos'**
+  String get paywallLoading;
+
+  /// No description provided for @paywallLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos carregar os planos agora.'**
+  String get paywallLoadError;
+
+  /// No description provided for @paywallOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem internet. Conecte-se para ver os planos.'**
+  String get paywallOffline;
+
+  /// No description provided for @paywallVerifying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmando sua assinatura…'**
+  String get paywallVerifying;
+
+  /// No description provided for @paywallVerifyDelayedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não conseguimos confirmar.'**
+  String get paywallVerifyDelayedTitle;
+
+  /// No description provided for @paywallVerifyDelayedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua compra está registrada na loja. Tente de novo em instantes.'**
+  String get paywallVerifyDelayedBody;
+
+  /// No description provided for @paywallVerifyRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get paywallVerifyRetry;
+
+  /// No description provided for @paywallPendingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando aprovação'**
+  String get paywallPendingTitle;
+
+  /// No description provided for @paywallPendingBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assim que a compra for aprovada, liberamos seu treino. Você não precisa comprar de novo.'**
+  String get paywallPendingBody;
+
+  /// No description provided for @paywallPendingOk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get paywallPendingOk;
+
+  /// No description provided for @paywallRestoreNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma assinatura encontrada nesta conta da loja.'**
+  String get paywallRestoreNone;
+
+  /// No description provided for @paywallClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar planos'**
+  String get paywallClose;
+
+  /// No description provided for @homeNeverSubscribedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu treino personalizado está a um passo'**
+  String get homeNeverSubscribedTitle;
+
+  /// No description provided for @homeNeverSubscribedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um plano e montamos seu treino na hora.'**
+  String get homeNeverSubscribedBody;
+
+  /// No description provided for @homeNeverSubscribedCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver planos'**
+  String get homeNeverSubscribedCta;
+
+  /// No description provided for @homePendingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando aprovação da compra'**
+  String get homePendingTitle;
+
+  /// No description provided for @homePendingBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assim que for aprovada, liberamos seu treino.'**
+  String get homePendingBody;
+
+  /// No description provided for @homePendingCheck.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificar agora'**
+  String get homePendingCheck;
+
+  /// No description provided for @homePendingStill.
+  ///
+  /// In pt, this message translates to:
+  /// **'A compra ainda está aguardando aprovação.'**
+  String get homePendingStill;
+
+  /// No description provided for @subscriptionTrialRenewsOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua assinatura começa em {date}'**
+  String subscriptionTrialRenewsOn(String date);
+
+  /// No description provided for @subscriptionTrialRenewsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pode cancelar quando quiser na {store}.'**
+  String subscriptionTrialRenewsBody(String store);
+
+  /// No description provided for @menuSubscriptionStoreTrial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período grátis · cobrança a partir de {date}'**
+  String menuSubscriptionStoreTrial(String date);
+
+  /// No description provided for @menuSubscriptionPurchasePending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando aprovação'**
+  String get menuSubscriptionPurchasePending;
 }
 
 class _AppLocalizationsDelegate

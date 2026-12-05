@@ -1,0 +1,7 @@
+- Registro más rápido: menos campos para rellenar.
+- Nueva pantalla de planes al final del registro, con el resumen de tu entrenamiento, los precios y, si tienes derecho, 7 días gratis a través de la tienda de tu móvil.
+- La pantalla de inicio te avisa cuando se acerca el primer cobro tras el periodo gratuito y cuando una compra sigue esperando aprobación.
+- Nuevo aviso de salud cuando nos indicas alguna condición o limitación física.
+- Si tienes 16 o 17 años, el registro te pide confirmar que tus padres o tutores están al tanto.
+- Sugerencia de carga para el ejercicio según tu historial, celebración al batir un récord personal y un resumen de récords al final del entrenamiento.
+- Corrección de errores y mejoras de estabilidad y rendimiento.

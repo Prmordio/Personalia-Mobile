@@ -42,8 +42,11 @@ class _RecordingApi extends AppApi {
   _RecordingApi() : super(Dio());
   final requests = <Map<String, dynamic>>[];
   @override
-  Future<void> syncCachedWorkout(Map<String, dynamic> payload) async {
+  Future<Map<String, dynamic>?> syncCachedWorkout(
+    Map<String, dynamic> payload,
+  ) async {
     requests.add(payload);
+    return null;
   }
 }
 
@@ -327,7 +330,10 @@ void main() {
           0,
         );
         final actions = <String>[];
-        await cache.sync((p) async => actions.add(p['_action'] as String));
+        await cache.sync((p) async {
+          actions.add(p['_action'] as String);
+          return null;
+        });
         expect(actions, ['start', 'exercise', 'removeExercise']);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

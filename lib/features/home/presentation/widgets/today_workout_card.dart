@@ -216,6 +216,12 @@ class TodayWorkoutCard extends ConsumerWidget {
                 ? null
                 : () => _resetAndTrainAgain(context, ref, today, plan!),
           ),
+          if (plan != null && plan!.days.length > 1)
+            _HeroLink(
+              icon: Icons.swap_horiz,
+              label: context.l10n.btnSwitchWorkout,
+              onTap: isActive ? () => _chooseDay(context, ref, plan!) : null,
+            ),
           viewPlan,
         ],
       ),

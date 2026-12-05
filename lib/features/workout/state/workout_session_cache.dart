@@ -53,7 +53,7 @@ String workoutRecordKey((String, int, int) key) =>
 /// Native controls only represent a queue; this journal retains the whole plan.
 class WorkoutSessionCache {
   WorkoutSessionCache(this.store, this.readToken, {this.send});
-  final Future<void> Function(Map<String, dynamic>)? send;
+  final Future<Map<String, dynamic>?> Function(Map<String, dynamic>)? send;
   final WorkoutCacheStore store;
   final Future<String?> Function() readToken;
   String? owner;
@@ -63,6 +63,26 @@ class WorkoutSessionCache {
   Future<void>? _sending;
   String? _inFlight;
   String? _cancelRetryId;
+
+  /// Response de `exercise`/`finish` da última sincronização (ADR 0003), por `logId`/
+  /// `sessionId`. Transiente de propósito — só serve para a tela que acabou de aguardar
+  /// [sync] ler o resultado da própria escrita; nunca persiste nem sobrevive a um cold start.
+  final Map<String, Map<String, dynamic>> _exerciseResults = {};
+  final Map<String, Map<String, dynamic>> _finishResults = {};
+  Map<String, dynamic>? exerciseResult(String logId) => _exerciseResults[logId];
+  Map<String, dynamic>? finishResult(String sessionId) => _finishResults[sessionId];
+
+  /// `logId` já atribuído ao exercício de [key] no treino em andamento (gerado pela 1ª
+  /// finalização). `null` se o exercício ainda não foi finalizado nesta sessão.
+  String? logIdFor((String, int, int) key) {
+    final draft = active;
+    if (draft == null) return null;
+    final plan = draft['plan'] as List;
+    final index = plan.indexWhere((e) => e['nome'] == key.$1);
+    if (index < 0) return null;
+    final logs = draft['logs'] as Map?;
+    return logs?[index.toString()] as String?;
+  }
   Map<String, dynamic> get _drafts =>
       (_data['drafts'] as Map<String, dynamic>?) ?? {};
   Map<String, dynamic> get _outbox =>
@@ -389,9 +409,12 @@ class WorkoutSessionCache {
     await _persist();
   }
 
-  Future<void> sync(Future<void> Function(Map<String, dynamic>) send) =>
-      _sending ??= _sync(send).whenComplete(() => _sending = null);
-  Future<void> _sync(Future<void> Function(Map<String, dynamic>) send) async {
+  Future<void> sync(
+    Future<Map<String, dynamic>?> Function(Map<String, dynamic>) send,
+  ) => _sending ??= _sync(send).whenComplete(() => _sending = null);
+  Future<void> _sync(
+    Future<Map<String, dynamic>?> Function(Map<String, dynamic>) send,
+  ) async {
     await bind();
     final account = owner;
     if (account == null) return;
@@ -414,12 +437,20 @@ class WorkoutSessionCache {
       final id = (payload['sessionId'] ?? operation) as String;
       try {
         _inFlight = operation;
+        Map<String, dynamic>? result;
         try {
-          await send(payload);
+          result = await send(payload);
         } finally {
           _inFlight = null;
         }
         if (owner != account) return;
+        if (result != null) {
+          if (payload['_action'] == 'exercise' && payload['logId'] is String) {
+            _exerciseResults[payload['logId'] as String] = result;
+          } else if (payload['_action'] == 'finish') {
+            _finishResults[id] = result;
+          }
+        }
         final terminal =
             payload['_action'] == null ||
             payload['_action'] == 'finish' ||

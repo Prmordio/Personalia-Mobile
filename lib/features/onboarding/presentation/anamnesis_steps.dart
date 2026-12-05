@@ -79,6 +79,9 @@ class _HealthConditionsStepState extends ConsumerState<HealthConditionsStep> {
           YesNoChoice(value: state.hasDiseases, onChanged: controller.setHasDiseases),
           if (state.hasDiseases == true) ...[
             const SizedBox(height: 12),
+            // Aparece uma vez só: na 1ª pergunta respondida com "Sim".
+            const HealthRedFlagNotice(),
+            const SizedBox(height: 12),
             TextField(
               controller: _diseasesController,
               maxLines: 3,
@@ -92,6 +95,10 @@ class _HealthConditionsStepState extends ConsumerState<HealthConditionsStep> {
           YesNoChoice(value: state.hasPhysicalLimitations, onChanged: controller.setHasLimitations),
           if (state.hasPhysicalLimitations == true) ...[
             const SizedBox(height: 12),
+            if (state.hasDiseases != true) ...[
+              const HealthRedFlagNotice(),
+              const SizedBox(height: 12),
+            ],
             TextField(
               controller: _limitationsController,
               maxLines: 3,
@@ -100,6 +107,43 @@ class _HealthConditionsStepState extends ConsumerState<HealthConditionsStep> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Aviso de saúde inline e não bloqueante (US4): não substitui avaliação médica. Sem ação;
+/// lido como um parágrafo pelo leitor de tela.
+class HealthRedFlagNotice extends StatelessWidget {
+  const HealthRedFlagNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('health-red-flag-notice'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        // Laranja só como fundo translúcido (mesmo padrão do AccountBanner de alerta).
+        color: scheme.secondary.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Icon(Icons.warning_amber_rounded, color: scheme.secondary),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.l10n.healthRedFlagNotice,
+                style: TextStyle(color: scheme.onSurface),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,0 +1,7 @@
+- Cadastro mais rápido: o CPF não é mais pedido. Se quiser, você pode informá-lo depois em "Atualizar meu perfil".
+- Nova tela de planos ao fim do cadastro, com o resumo do seu treino, os preços e, para quem tem direito, 7 dias grátis pela loja do celular.
+- A Home avisa quando a primeira cobrança do período grátis está chegando e quando uma compra ainda aguarda aprovação.
+- Novo aviso de cuidado com a saúde quando você informa alguma condição ou limitação.
+- Para quem tem entre 16 e 17 anos, o cadastro pede a ciência dos responsáveis.
+- Sugestão de carga para o exercício com base no seu histórico, celebração ao bater um recorde pessoal e um resumo dos recordes no fim do treino.
+- Correções e melhorias de estabilidade e desempenho.

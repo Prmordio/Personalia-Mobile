@@ -80,7 +80,8 @@ class AppTelemetry {
     ..start();
 
   /// Milissegundos desde [markAppOpen]; `null` se ainda não houve abertura marcada.
-  int? get msSinceAppOpen => _sinceAppOpen.isRunning ? _sinceAppOpen.elapsedMilliseconds : null;
+  int? get msSinceAppOpen =>
+      _sinceAppOpen.isRunning ? _sinceAppOpen.elapsedMilliseconds : null;
 
   /// Nenhuma campanha do In-App Messaging aparece durante um treino em andamento.
   void suppressInAppMessages(bool suppressed) {
@@ -108,7 +109,9 @@ class AppTelemetry {
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       _enabled,
     );
-    await FirebasePerformance.instance.setPerformanceCollectionEnabled(_enabled);
+    await FirebasePerformance.instance.setPerformanceCollectionEnabled(
+      _enabled,
+    );
     // In-App Messaging: campanhas do console disparadas por eventos do Analytics.
     await _ignoreFailure(() async {
       final messaging = FirebaseInAppMessaging.instance;
@@ -211,7 +214,10 @@ class AppTelemetry {
   /// own duration is meaningless (Firebase starts later); read the metric.
   void _reportStartup() {
     final ms = _firstScreenMs;
-    if (_startupReported || !_enabled || ms == null || !_sinceLaunch.isRunning) {
+    if (_startupReported ||
+        !_enabled ||
+        ms == null ||
+        !_sinceLaunch.isRunning) {
       return;
     }
     _startupReported = true;
@@ -232,6 +238,7 @@ class AppTelemetry {
       '/login/password/forgot',
       '/login/access',
       '/onboarding',
+      '/paywall',
       '/home',
       '/reports',
       '/referral',
@@ -280,6 +287,23 @@ class AppTelemetry {
       ),
     );
     setKey(name, value ?? '');
+  }
+
+  /// Ad personalization signals (Google consent mode + the `allow_personalized_ads`
+  /// user property). Turned off for minors (LGPD Art. 14 / GDPR-K); never sends the age.
+  void setAdPersonalizationAllowed(bool allowed) {
+    if (!_enabled) return;
+    unawaited(
+      _ignoreFailure(() async {
+        await FirebaseAnalytics.instance.setConsent(
+          adPersonalizationSignalsConsentGranted: allowed,
+        );
+        await FirebaseAnalytics.instance.setUserProperty(
+          name: 'allow_personalized_ads',
+          value: allowed.toString(),
+        );
+      }),
+    );
   }
 
   /// Crashlytics custom key: attached to every subsequent crash report.

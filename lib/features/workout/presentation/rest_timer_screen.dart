@@ -11,10 +11,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../execution_analysis/presentation/execution_capture_screen.dart';
 import '../../execution_analysis/state/execution_analysis_controller.dart';
 import '../../home/data/app_api.dart';
+import '../../reports/presentation/report_format.dart';
 import '../data/exercise_image_provider.dart';
+import '../data/workout_summary.dart';
 import '../state/active_workout_session.dart';
 import '../state/workout_live_activity.dart';
 import 'widgets/live_activity_hint.dart';
+import 'widgets/load_suggestion_chip.dart';
 import 'widgets/workout_execution_controls.dart';
 import 'swap_exercise_screen.dart';
 import 'widgets/exercise_list.dart';
@@ -52,6 +55,8 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
   late final bool _recordOnly;
   late final TextEditingController _weightController;
   late final TextEditingController _observationController;
+  bool _finishing = false;
+  bool _suggestionShown = false;
 
   (String, int, int) get _key {
     final exercise = widget.args.exercise;
@@ -154,6 +159,62 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
     }
   }
 
+  /// ADR 0003: "Finalizar exercício" passa a depender da response do `PUT
+  /// .../exercises/:logId` (onde vem `isPersonalRecord`) antes de fechar a tela. A gravação
+  /// em si já fica segura na fila durável assim que `notifier.finish()` roda (ver
+  /// `WorkoutSessionCache.capture`); a espera aqui é só para saber se celebra o PR —
+  /// uma falha ou demora de rede nunca trava a tela, só fecha sem celebrar agora.
+  Future<void> _finishExercise(
+    WorkoutExercise exercise,
+    (String, int, int) key,
+    String loggedWeight,
+    RestTimerNotifier notifier,
+    bool loadProgressionEnabled,
+    double? suggestedWeightKg,
+  ) async {
+    setState(() => _finishing = true);
+    if (!_recordOnly && ref.read(workoutLiveProvider)?.name == exercise.nome) {
+      ref.read(workoutLiveProvider.notifier).end();
+    }
+    notifier.finish();
+    if (loadProgressionEnabled) {
+      final cache = ref.read(workoutSessionCacheProvider);
+      final logId = cache.logIdFor(key);
+      if (logId != null) {
+        try {
+          await cache
+              .sync(ref.read(appApiProvider).syncCachedWorkout)
+              .timeout(const Duration(seconds: 8));
+          final result = cache.exerciseResult(logId);
+          if (result != null && mounted) {
+            final record = ExercisePersonalRecord.fromJson(result);
+            notifier.setPersonalRecord(
+              isPersonalRecord: record.isPersonalRecord,
+              previousMaxKg: record.previousMaxKg,
+            );
+            if (record.isPersonalRecord) {
+              // Sem exerciseId/nome de propósito: convenção do app (ver .github/TELEMETRY.md)
+              // é nunca mandar exercício/id para o Analytics, só valores fechados.
+              AppTelemetry.instance.event('personal_record_achieved', {
+                'weightKg': parseWorkoutWeightKg(loggedWeight),
+              });
+            }
+          }
+        } catch (_) {
+          // Rede falhou ou demorou: segue sem celebrar agora. A gravação já está segura.
+        }
+      }
+      if (suggestedWeightKg != null) {
+        final loggedKg = parseWorkoutWeightKg(loggedWeight);
+        AppTelemetry.instance.event('workout_load_suggestion_followed', {
+          'followed': (loggedKg - suggestedWeightKg).abs() <= 0.5,
+        });
+      }
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final args = widget.args;
@@ -204,6 +265,23 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
               ?.value
               .match(exercise.nome)
         : null;
+
+    // ADR 0003: kill-switch simples. Desligado, a tela volta a ser exatamente a de antes
+    // da feature, mesmo que o backend já mande `loadSuggestion`/`isPersonalRecord`.
+    final loadProgressionEnabled =
+        ref.watch(featureFlagsProvider).loadProgressionEnabled;
+    final suggestion = loadProgressionEnabled ? exercise.loadSuggestion : null;
+    final suggestedWeightKg = suggestion?.hasSuggestion == true
+        ? suggestion!.suggestedWeightKg!
+        : null;
+    if (suggestedWeightKg != null && !_suggestionShown) {
+      _suggestionShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AppTelemetry.instance.event('workout_load_suggestion_shown', {
+          'suggestedKg': suggestedWeightKg,
+        });
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(exercise.nome)),
@@ -306,6 +384,22 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
             // Chaves estáveis: o banner de "concluído" entra ACIMA dos campos quando o peso é
             // digitado; sem chave a lista casa os filhos por posição, recria o campo e o
             // teclado fecha no meio da digitação.
+            if (suggestedWeightKg != null) ...[
+              LoadSuggestionChip(
+                suggestedWeightKg: suggestedWeightKg,
+                onUse: () {
+                  final formatted = ReportFormat.of(
+                    context,
+                  ).number(suggestedWeightKg, decimals: 2);
+                  _weightController.text = formatted;
+                  notifier.setWeight(formatted);
+                  ref
+                      .read(workoutLiveProvider.notifier)
+                      .recordWeight(exercise.nome, formatted);
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
             TextField(
               key: const ValueKey('rest-weight-field'),
               controller: _weightController,
@@ -352,22 +446,30 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
                   backgroundColor: Colors.green,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                icon: const Icon(Icons.flag),
+                icon: _finishing
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.flag),
                 label: Text(
                   context.l10n.restBtnFinishExercise,
                   style: const TextStyle(fontSize: 15),
                 ),
-                onPressed: state.weight.trim().isEmpty
+                onPressed: state.weight.trim().isEmpty || _finishing
                     ? null
-                    : () {
-                        if (!_recordOnly &&
-                            ref.read(workoutLiveProvider)?.name ==
-                                exercise.nome) {
-                          ref.read(workoutLiveProvider.notifier).end();
-                        }
-                        notifier.finish();
-                        Navigator.of(context).pop();
-                      },
+                    : () => _finishExercise(
+                        exercise,
+                        key,
+                        state.weight,
+                        notifier,
+                        loadProgressionEnabled,
+                        suggestedWeightKg,
+                      ),
               ),
             ),
             const SizedBox(height: 24),

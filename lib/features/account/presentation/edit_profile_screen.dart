@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../core/l10n/l10n.dart';
 import '../../home/data/app_api.dart';
+import '../../../core/telemetry/user_telemetry_sync.dart';
 import '../../onboarding/data/onboarding_api.dart';
+import '../../onboarding/domain/age_policy.dart';
+import '../../onboarding/state/onboarding_controller.dart';
 import '../state/account_providers.dart';
 
 final _brDate = DateFormat('dd/MM/yyyy');
@@ -12,7 +18,8 @@ const _genderValues = ['Masculino', 'Feminino'];
 
 /// "Atualizar meu perfil" (Menu). Usa o mesmo PUT do onboarding — as validações são as do
 /// backend (mesmas mensagens do bot). O email é só leitura: ele é o login e só muda com
-/// código de confirmação (fluxo de acesso), nunca por aqui.
+/// código de confirmação (fluxo de acesso), nunca por aqui. "CPF (opcional)" só no locale
+/// `pt`. Uma data abaixo da idade mínima é só recusada: a conta nunca é excluída daqui.
 class EditProfileScreen extends ConsumerWidget {
   const EditProfileScreen({super.key});
 
@@ -22,7 +29,10 @@ class EditProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.editProfileTitle)),
       body: statusAsync.when(
-        data: (status) => _ProfileForm(profile: status.profile),
+        data: (status) => _ProfileForm(
+          profile: status.profile,
+          guardianAcknowledged: status.guardianAcknowledged == true,
+        ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>
             Center(child: Text(context.l10n.errLoadProfile)),
@@ -32,8 +42,14 @@ class EditProfileScreen extends ConsumerWidget {
 }
 
 class _ProfileForm extends ConsumerStatefulWidget {
-  const _ProfileForm({required this.profile});
+  const _ProfileForm({
+    required this.profile,
+    required this.guardianAcknowledged,
+  });
   final OnboardingProfile profile;
+
+  /// Já existe aceite dos responsáveis gravado para esta conta.
+  final bool guardianAcknowledged;
 
   @override
   ConsumerState<_ProfileForm> createState() => _ProfileFormState();
@@ -53,7 +69,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late String? _gender = _genderValues.contains(widget.profile.gender)
       ? widget.profile.gender
       : null;
-  late DateTime? _birthDate = _parseBr(widget.profile.birthDate);
+  late final DateTime? _originalBirthDate = _parseBr(widget.profile.birthDate);
+  late DateTime? _birthDate = _originalBirthDate;
   Map<String, String> _errors = const {};
   bool _saving = false;
 
@@ -85,17 +102,39 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     if (picked != null) setState(() => _birthDate = picked);
   }
 
+  /// Só a data **alterada** é checada aqui: abaixo da idade mínima, ou 18+ → 16–17 sem
+  /// aceite dos responsáveis (o `PUT profile` não recebe esse aceite), é recusada com a
+  /// mesma mensagem neutra. O backend repete a regra de idade mínima.
+  bool _birthDateRejected(int minAge) {
+    final date = _birthDate;
+    if (date == null || date == _originalBirthDate) return false;
+    final band = ageBandOf(
+      ageOn(date, DateUtils.dateOnly(DateTime.now())),
+      minAge: minAge,
+    );
+    return band == AgeBand.belowMinimum ||
+        (band == AgeBand.minor && !widget.guardianAcknowledged);
+  }
+
+  bool get _showCpf => Localizations.localeOf(context).languageCode == 'pt';
+
   Future<void> _save() async {
     final weight = num.tryParse(_weight.text.replaceAll(',', '.'));
     final height = num.tryParse(_height.text.replaceAll(',', '.'));
     final l = context.l10n;
+    final minAge = ref.read(minUserAgeProvider);
     final local = <String, String>{
       if (_name.text.trim().isEmpty) 'name': l.errProfileName,
       if (_gender == null) 'gender': l.errProfileGender,
       if (_birthDate == null) 'birthDate': l.errProfileBirthDate,
-      if (weight == null) 'weight': l.errProfileWeight,
-      if (height == null) 'height': l.errProfileHeight,
-      if (_cpf.text.isNotEmpty &&
+      if (_birthDateRejected(minAge))
+        'birthDate': l.editProfileBirthDateInvalid,
+      if (weight == null || !weight.isFinite || weight <= 0)
+        'weight': l.errProfileWeight,
+      if (height == null || !height.isFinite || height <= 0)
+        'height': l.errProfileHeight,
+      if (_showCpf &&
+          _cpf.text.isNotEmpty &&
           _cpf.text.replaceAll(RegExp(r'\D'), '').length != 11)
         'cpf': l.errProfileCpf,
     };
@@ -120,15 +159,23 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             weight: weight!,
             height: height!,
             email: widget.profile.email ?? '',
-            cpf: _cpf.text.replaceAll(RegExp(r'\D'), ''),
+            // Vazio/ausente mantém o CPF atual (contrato `onboarding` 1.1.0).
+            cpf: _showCpf ? _cpf.text.replaceAll(RegExp(r'\D'), '') : null,
           );
       if (!mounted) return;
       ref.invalidate(accountStatusProvider);
       ref.invalidate(progressProvider);
+      // A data de nascimento decide os sinais de anúncio (menores): reaplica já.
+      unawaited(ref.read(userTelemetrySyncProvider).sync());
       messenger.showSnackBar(
         SnackBar(content: Text(context.l10n.profileSaved)),
       );
       navigator.maybePop();
+    } on AgeBelowMinimumException {
+      if (!mounted) return;
+      setState(
+        () => _errors = {'birthDate': context.l10n.editProfileBirthDateInvalid},
+      );
     } on OnboardingValidationException catch (e) {
       if (!mounted) return;
       setState(() => _errors = e.errors);
@@ -219,20 +266,21 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             ),
           ],
         ),
-        _Field(
-          label: l.profileFieldCpf,
-          error: _errors['cpf'],
-          child: TextField(
-            controller: _cpf,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(11),
-              _CpfFormatter(),
-            ],
-            decoration: const InputDecoration(hintText: '000.000.000-00'),
+        if (_showCpf)
+          _Field(
+            label: l.profileFieldCpf,
+            error: _errors['cpf'],
+            child: TextField(
+              controller: _cpf,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(11),
+                _CpfFormatter(),
+              ],
+              decoration: const InputDecoration(hintText: '000.000.000-00'),
+            ),
           ),
-        ),
         if ((widget.profile.phone ?? '').isNotEmpty)
           _Field(
             label: l.profileFieldPhone,
