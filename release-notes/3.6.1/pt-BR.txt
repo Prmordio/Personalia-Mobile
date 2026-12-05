@@ -1,0 +1,3 @@
+- Melhorias de diagnóstico para notificações push no iOS.
+- Logs detalhados de registro de token FCM para facilitar resolução de problemas.
+- Correções e melhorias de estabilidade.
