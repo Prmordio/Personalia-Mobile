@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import '../state/onboarding_controller.dart';
+import 'age_blocked_screen.dart';
 import 'anamnesis_steps.dart';
-import 'free_trial_step.dart';
 import 'generating_workout_screen.dart';
+import 'onboarding_paywall_step.dart';
 import 'profile_form_step.dart';
 import 'training_preferences_steps.dart';
 
-/// Wizard de cadastro do app mobile — espelha o funil de conversa do WhatsApp (perfil →
-/// disclaimer/CPF → anamnese → preferências de treino) numa sequência de telas nativas.
+/// Wizard de cadastro do app mobile (perfil + termos → anamnese → preferências de treino →
+/// paywall) numa sequência de telas nativas. Sem CPF desde o ADR 0002.
 /// Ao entrar, consulta GET /app/onboarding (via OnboardingController.resume) pra retomar do
 /// passo certo, cobrindo o caso do usuário fechar o app no meio do cadastro.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -35,9 +38,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    if (state.ageBlocked) return const AgeBlockedScreen();
+
     switch (state.step) {
       case OnboardingStep.name:
-      case OnboardingStep.cpf:
       case OnboardingStep.disclaimer:
       case OnboardingStep.gender:
       case OnboardingStep.birthDate:
@@ -63,11 +67,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         return const CardioStep();
       case OnboardingStep.trainingFocus:
         return const TrainingFocusStep();
-      case OnboardingStep.freeTrial:
-        return const FreeTrialStep();
+      case OnboardingStep.paywall:
+        return const OnboardingPaywallStep();
       case OnboardingStep.generating:
-      case OnboardingStep.done:
         return const GeneratingWorkoutScreen();
+      case OnboardingStep.done:
+        // Treino gerado, paywall pulado ou compra pendente: a Home assume daqui.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) context.go('/home');
+        });
+        return const Scaffold(body: SizedBox.shrink());
     }
   }
 }

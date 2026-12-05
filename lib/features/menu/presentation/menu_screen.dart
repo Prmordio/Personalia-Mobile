@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../core/billing/store_billing_controller.dart';
 import '../../home/data/app_api.dart';
 import '../../home/presentation/subscription_checkout.dart';
 import '../../../core/l10n/l10n.dart';
@@ -115,16 +117,26 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// Linha "Assinatura" com o status no subtítulo; abre o sheet da loja. Pagamento pendente
-/// ganha ícone de alerta e texto em `secondary` (status nunca só por cor).
+/// Linha "Assinatura" com o status no subtítulo (design W7). Assinatura de loja ativa ou em
+/// trial abre o gerenciamento da loja; inativa abre o paywall; compra pendente verifica de
+/// novo. Pagamento pendente ganha ícone de alerta e texto em `secondary` (nunca só cor).
 class _SubscriptionTile extends ConsumerWidget {
   const _SubscriptionTile();
 
-  static String? subtitle(BuildContext context, SubscriptionInfo s) {
+  static String? subtitle(BuildContext context, SubscriptionInfo s, {bool purchasePending = false}) {
     final l = context.l10n;
     final due = s.dueDate;
     final date = due == null ? null : MaterialLocalizations.of(context).formatCompactDate(due.toLocal());
+    if (!s.isValid && purchasePending) return l.menuSubscriptionPurchasePending;
     if (!s.isValid) return l.menuSubscriptionInactive;
+    final trial = s.storeTrial;
+    if (trial != null && !s.isInGracePeriod) {
+      if (!trial.willRenew) {
+        return l.menuSubscriptionCanceled(MaterialLocalizations.of(context).formatCompactDate(trial.endsAt.toLocal()));
+      }
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      return l.menuSubscriptionStoreTrial(DateFormat.MMMd(locale).format(trial.endsAt.toLocal()));
+    }
     if (s.isInGracePeriod) return date == null ? l.subscriptionPaymentPending : l.menuSubscriptionPending(date);
     if (s.isFreeTrial) return date == null ? l.subscriptionFreeTrial : l.menuSubscriptionTrial(date);
     if (s.isRenewalCanceled) return date == null ? l.subscriptionRenewalCanceled : l.menuSubscriptionCanceled(date);
@@ -134,20 +146,34 @@ class _SubscriptionTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subscription = ref.watch(subscriptionProvider).asData?.value;
+    final purchasePending = ref.watch(purchasePendingProvider);
     final pending = subscription?.isInGracePeriod == true;
     final accent = pending ? Theme.of(context).colorScheme.secondary : null;
-    final status = subscription == null ? null : subtitle(context, subscription);
+    final status = subscription == null ? null : subtitle(context, subscription, purchasePending: purchasePending);
     return ListTile(
       leading: Icon(pending ? Icons.warning_amber_rounded : Icons.subscriptions_outlined, color: accent),
       title: Text(context.l10n.menuSubscription, style: TextStyle(color: accent)),
       subtitle: status == null ? null : Text(status, style: TextStyle(color: accent)),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => const StoreSubscriptionSheet(source: 'menu'),
-      ),
+      onTap: () => _onTap(context, ref, subscription, purchasePending),
     );
+  }
+
+  Future<void> _onTap(BuildContext context, WidgetRef ref, SubscriptionInfo? subscription, bool purchasePending) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (subscription != null && !subscription.isValid && purchasePending) {
+      final approved = await ref.read(storeBillingProvider.notifier).refreshStatus();
+      messenger.showSnackBar(SnackBar(content: Text(approved ? l.storePurchaseConfirmed : l.homePendingStill)));
+      return;
+    }
+    // Loja (ativa, em trial, cancelada ou em carência): tudo se resolve na loja.
+    if (subscription != null && subscription.isValid && subscription.provider != null) {
+      await openStoreManagement(context);
+      return;
+    }
+    if (!context.mounted) return;
+    await openSubscriptionCheckout(context, ref, source: 'menu');
   }
 }
 

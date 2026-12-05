@@ -30,6 +30,14 @@ abstract final class RemoteConfigKeys {
   /// `internal_tester=true` para filtrar a atividade interna do Analytics.
   static const internalTesterEmailHashes = 'internal_tester_email_hashes';
 
+  /// Idade mínima do cadastro (ADR 0002). Só antecipa a interface: quem decide é o env
+  /// `MIN_USER_AGE` do trainer. Manter os dois iguais.
+  static const minUserAge = 'min_user_age';
+
+  /// Kill-switch da sugestão de carga/celebração de PR/resumo de PRs (ADR 0003). Default
+  /// ligado; `false` explícito volta ao comportamento de antes da feature.
+  static const loadProgressionEnabled = 'load_progression_enabled';
+
   static const defaults = <String, Object>{
     unlimitedAccessEmailHashes: '',
     minAppVersion: '',
@@ -38,6 +46,8 @@ abstract final class RemoteConfigKeys {
     executionAnalysisEnabled: true,
     maintenanceMessage: '',
     internalTesterEmailHashes: '',
+    minUserAge: 16,
+    loadProgressionEnabled: true,
   };
 }
 
@@ -60,7 +70,9 @@ class _FirebaseRemoteConfigValues implements RemoteConfigValues {
 Future<RemoteConfigValues> loadRemoteConfig() async {
   // O shell pode montar antes do startup terminar; initializeApp é idempotente.
   if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   }
   final config = FirebaseRemoteConfig.instance;
   await config.setConfigSettings(
@@ -78,4 +90,6 @@ Future<RemoteConfigValues> loadRemoteConfig() async {
   return _FirebaseRemoteConfigValues(config);
 }
 
-final remoteConfigProvider = FutureProvider<RemoteConfigValues>((ref) => loadRemoteConfig());
+final remoteConfigProvider = FutureProvider<RemoteConfigValues>(
+  (ref) => loadRemoteConfig(),
+);

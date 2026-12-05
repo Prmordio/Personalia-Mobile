@@ -1,15 +1,17 @@
-import '../../../core/validation/cpf_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers.dart';
+import '../domain/age_policy.dart';
 import '../state/onboarding_controller.dart';
 import 'widgets/step_scaffold.dart';
 
-/// Two profile steps with explicit terms acceptance before submission.
+/// Perfil 1/2 (nome, e-mail) e 2/2 (gênero, nascimento, peso, altura e termos). Sem CPF.
+/// Para 16–17 anos, um 2º checkbox (ciência dos responsáveis) aparece abaixo dos termos.
 class ProfileFormStep extends ConsumerStatefulWidget {
   const ProfileFormStep({super.key});
   @override
@@ -21,7 +23,6 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
   int _page = 0;
   late final OnboardingState _initial = ref.read(onboardingControllerProvider);
   late final _name = TextEditingController(text: _initial.name);
-  late final _cpf = TextEditingController(text: _initial.cpf);
   late final _birthDate = TextEditingController(
     text: _initial.birthDate == null
         ? ''
@@ -34,10 +35,12 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
     text: _initial.height?.toString() ?? '',
   );
   late final _email = TextEditingController(text: _initial.email);
+
   /// Email já comprovado no cadastro não pode ser trocado aqui; sessão antiga sem email digita.
   late final bool _emailLocked = _initial.email.isNotEmpty;
   late String? _gender = _initial.gender;
   late bool _accepted = _initial.disclaimerAccepted;
+  late bool _guardian = _initial.guardianAcknowledged;
   bool _showValidationHint = false;
   bool _leaving = false;
   bool _logoutFailed = false;
@@ -48,6 +51,59 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
     } on FormatException {
       return null;
     }
+  }
+
+  /// 16–17 anos (pela data local) com a data já válida: exige os responsáveis. Abaixo da
+  /// idade mínima o checkbox não aparece; o bloqueio só vem do backend no Continuar.
+  bool get _needsGuardian {
+    final date = _parseDate();
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (date == null || date.isAfter(today) || date.isBefore(DateTime(1900))) {
+      return false;
+    }
+    return ageBandOf(
+          ageOn(date, today),
+          minAge: ref.read(minUserAgeProvider),
+        ) ==
+        AgeBand.minor;
+  }
+
+  late bool _guardianVisible = _needsGuardian;
+
+  /// O backend pediu o aceite (`GUARDIAN_ACK_REQUIRED`) para a data atual, mesmo fora da
+  /// faixa local (fuso no aniversário ou `min_user_age` diferente do backend).
+  bool _guardianRequestedByBackend = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastBirthDate = _birthDate.text;
+    _birthDate.addListener(_onBirthDateChanged);
+  }
+
+  /// Some e desmarca quando a data sai da faixa 16–17.
+  String _lastBirthDate = '';
+
+  void _onBirthDateChanged() {
+    if (_birthDate.text != _lastBirthDate) {
+      _lastBirthDate = _birthDate.text;
+      _guardianRequestedByBackend = false;
+    }
+    final visible = _needsGuardian || _guardianRequestedByBackend;
+    if (visible == _guardianVisible) return;
+    setState(() {
+      _guardianVisible = visible;
+      if (!visible) _guardian = false;
+    });
+  }
+
+  void _onControllerChange(OnboardingState? previous, OnboardingState next) {
+    final asked = next.fieldErrors.containsKey('guardian');
+    if (!asked || previous?.fieldErrors.containsKey('guardian') == true) return;
+    setState(() {
+      _guardianRequestedByBackend = true;
+      _guardianVisible = true;
+    });
   }
 
   Future<void> _backToLogin() async {
@@ -100,7 +156,7 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
   }
 
   Future<void> _submit() async {
-    if (!_accepted) return;
+    if (_page == 1 && !_canContinuePage2) return;
     if (!_forms[_page].currentState!.validate()) {
       setState(() => _showValidationHint = true);
       return;
@@ -115,37 +171,27 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
         .read(onboardingControllerProvider.notifier)
         .submitProfileForm(
           name: _name.text.trim(),
-          cpf: _cpf.text.replaceAll(RegExp(r'\D'), ''),
           gender: _gender!,
           birthDate: _parseDate()!,
           weight: num.parse(_weight.text.replaceAll(',', '.')),
           height: num.parse(_height.text.replaceAll(',', '.')),
           email: _email.text.trim(),
           accepted: _accepted,
+          guardianAcknowledged: _guardianVisible && _guardian,
+          minAge: ref.read(minUserAgeProvider),
         );
     if (!saved && mounted) {
       final errors = ref.read(onboardingControllerProvider).fieldErrors;
-      if ([
-        'name',
-        'cpf',
-        'email',
-        'accepted',
-      ].any(errors.containsKey)) {
-        _previous();
-      }
+      if (['name', 'email'].any(errors.containsKey)) _previous();
     }
   }
 
+  bool get _canContinuePage2 => _accepted && (!_guardianVisible || _guardian);
+
   @override
   void dispose() {
-    for (final controller in [
-      _name,
-      _cpf,
-      _birthDate,
-      _weight,
-      _height,
-      _email,
-    ]) {
+    _birthDate.removeListener(_onBirthDateChanged);
+    for (final controller in [_name, _birthDate, _weight, _height, _email]) {
       controller.dispose();
     }
     super.dispose();
@@ -154,21 +200,19 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    ref.listen<OnboardingState>(
+      onboardingControllerProvider,
+      _onControllerChange,
+    );
     final state = ref.watch(onboardingControllerProvider);
     InputDecoration decoration(String label, String key, {String? hint}) =>
         InputDecoration(
           labelText: label,
           hintText: hint,
-          errorText: switch (state.fieldErrors[key]) {
-            'errProfileCpf' => l.errProfileCpf,
-            'errProfileCpfInvalid' => l.errProfileCpfInvalid,
-            'disclaimerCheckbox' => l.disclaimerCheckbox,
-            final message => message,
-          },
+          errorText: context.resolveMessage(state.fieldErrors[key]),
           filled: true,
-          fillColor: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
+              .withValues(alpha: 0.35),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 18,
@@ -191,10 +235,14 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
       error:
           (_logoutFailed ? l.genericError : null) ??
           state.error ??
-          state.fieldErrors.values.firstOrNull ??
+          // O erro dos responsáveis aparece logo abaixo do card, não no rodapé.
+          state.fieldErrors.entries
+              .where((e) => e.key != 'guardian')
+              .map((e) => e.value)
+              .firstOrNull ??
           (_showValidationHint ? l.onboardingProfileFormError : null),
       buttonLabel: l.continuar,
-      onContinue: _accepted ? _submit : null,
+      onContinue: _page == 0 || _canContinuePage2 ? _submit : null,
       child: AbsorbPointer(
         absorbing: state.loading || _leaving,
         child: Form(
@@ -300,67 +348,6 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-              ],
-              if (_page == 0) ...[
-                TextFormField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.name],
-                  decoration: decoration(l.profileFieldName, 'name'),
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? l.errProfileName : null,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _cpf,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(11),
-                  ],
-                  decoration: decoration(
-                    l.onboardingCpfLabel,
-                    'cpf',
-                    hint: l.onboardingCpfHint,
-                  ),
-                  validator: (v) => switch (cpfErrorKey(v ?? '')) {
-                    'errProfileCpf' => l.errProfileCpf,
-                    'errProfileCpfInvalid' => l.errProfileCpfInvalid,
-                    _ => null,
-                  },
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l.onboardingCpfPrivacy,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _email,
-                  readOnly: _emailLocked,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: decoration(
-                    l.profileFieldEmail,
-                    'email',
-                    hint: l.onboardingEmailHint,
-                  ).copyWith(
-                    suffixIcon: _emailLocked
-                        ? const Icon(Icons.verified_outlined)
-                        : null,
-                  ),
-                  validator: (v) =>
-                      !RegExp(
-                        r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                      ).hasMatch((v ?? '').trim())
-                      ? l.errAppAccessEmail
-                      : null,
-                ),
                 const SizedBox(height: 20),
                 TextButton(
                   onPressed: () => launchUrl(
@@ -379,15 +366,114 @@ class _ProfileFormStepState extends ConsumerState<ProfileFormStep> {
                 ),
                 if (state.fieldErrors['accepted'] != null)
                   Text(
-                    state.fieldErrors['accepted']!,
+                    context.resolveMessage(state.fieldErrors['accepted'])!,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
+                AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 150),
+                  child: _guardianVisible
+                      ? _GuardianConsent(
+                          key: const Key('guardian-consent'),
+                          value: _guardian,
+                          error: state.fieldErrors['guardian'] == null
+                              ? null
+                              : context.resolveMessage(
+                                  state.fieldErrors['guardian'],
+                                ),
+                          onChanged: (value) =>
+                              setState(() => _guardian = value),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+              if (_page == 0) ...[
+                TextFormField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.name],
+                  decoration: decoration(l.profileFieldName, 'name'),
+                  validator: (v) =>
+                      (v ?? '').trim().isEmpty ? l.errProfileName : null,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _email,
+                  readOnly: _emailLocked,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
+                  decoration:
+                      decoration(
+                        l.profileFieldEmail,
+                        'email',
+                        hint: l.onboardingEmailHint,
+                      ).copyWith(
+                        suffixIcon: _emailLocked
+                            ? const Icon(Icons.verified_outlined)
+                            : null,
+                      ),
+                  validator: (v) =>
+                      !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                          .hasMatch((v ?? '').trim())
+                      ? l.errAppAccessEmail
+                      : null,
+                ),
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Ciência dos responsáveis (16–17 anos). A linha inteira é a área de toque e o card é
+/// anunciado ao leitor de tela quando aparece (live region).
+class _GuardianConsent extends StatelessWidget {
+  const _GuardianConsent({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.error,
+  });
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            hint: l.onboardingGuardianConsentAnnounce,
+            child: Material(
+              color: scheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(12),
+              clipBehavior: Clip.antiAlias,
+              child: CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                value: value,
+                onChanged: (checked) => onChanged(checked ?? false),
+                title: Text(l.onboardingGuardianConsent),
+              ),
+            ),
+          ),
+          if (error != null) ...[
+            const SizedBox(height: 4),
+            Text(error!, style: TextStyle(color: scheme.error)),
+          ],
+        ],
       ),
     );
   }

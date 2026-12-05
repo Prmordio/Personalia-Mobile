@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/billing/store_billing_controller.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/telemetry/app_telemetry.dart';
 import '../../../core/widgets/app_shell.dart';
@@ -71,6 +72,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final todayWorkoutAsync = ref.watch(effectiveTodayWorkoutProvider);
     final subscriptionAsync = ref.watch(subscriptionProvider);
     final isActive = ref.watch(featureAccessProvider);
+    final purchasePending = ref.watch(purchasePendingProvider);
     ref.watch(activeWorkoutSessionProvider);
     final cachedSession = ref.read(workoutSessionCacheProvider).active;
     final completedLocal = ref.watch(completedWorkoutSessionProvider);
@@ -100,10 +102,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final hasEventCard =
         isActive && progress != null && isPlanEventEligible(progress);
 
+    // Sem plano e sem assinatura (pulou o paywall): "Ver planos" em vez de "Gerar meu treino",
+    // que só levaria ao "assinatura necessária". Compra pendente tem card próprio.
+    final neverSubscribed =
+        subscription != null && !isActive && !purchasePending;
     final hero = workoutAsync.when(
       data: (workout) {
         if (workout == null) {
-          return hasOfflineHero ? offlineHero() : const NoWorkoutCard();
+          if (hasOfflineHero) return offlineHero();
+          if (purchasePending && !isActive) {
+            return const PurchasePendingCard(hasPlan: false);
+          }
+          return neverSubscribed
+              ? const SubscriptionLockedCard(neverSubscribed: true)
+              : const NoWorkoutCard();
         }
         final status = watchTodaySessionStatus(ref, cachedToday);
         if (viewInputsSettled) {
@@ -153,9 +165,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               )
             : const SizedBox(width: double.infinity),
       ),
-      // Sem plano a Home não muda (NoWorkoutCard já oferece o "Assinar" ao gerar).
+      // Com plano salvo e sem acesso: "Assinar" (ou o aviso de compra pendente).
       if (hasPlan && subscription != null && !isActive) ...[
-        const SubscriptionLockedCard(),
+        purchasePending
+            ? const PurchasePendingCard(hasPlan: true)
+            : const SubscriptionLockedCard(),
         const SizedBox(height: 16),
       ],
       AnimatedSize(

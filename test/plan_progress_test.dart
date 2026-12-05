@@ -441,9 +441,20 @@ void main() {
   });
 
   group('OnboardingController non-started outcomes', () {
-    test('should_advance_to_done_for_any_non_started_generation_outcome', () async {
+    test('subscription_required opens the paywall with its own source', () async {
+      final api = _FakeAppApi()..startResult = GenerationStart.subscriptionRequired;
+      final controller = OnboardingController(OnboardingApi(Dio()), api);
+
+      controller.proceedToGenerate();
+      await pumpEventQueue();
+
+      expect(controller.state.step, OnboardingStep.paywall);
+      expect(controller.state.paywallSource, paywallSourceSubscriptionRequired);
+      expect(controller.state.loading, isFalse);
+    });
+
+    test('should_advance_to_done_for_any_other_non_started_generation_outcome', () async {
       for (final startResult in [
-        GenerationStart.subscriptionRequired,
         GenerationStart.limitReached,
         GenerationStart.cycleInProgress,
         GenerationStart.unavailable,

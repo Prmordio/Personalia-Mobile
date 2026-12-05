@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/telemetry/app_telemetry.dart';
 import '../../home/data/app_api.dart';
 import '../../home/state/today_workout_override.dart';
@@ -13,9 +14,18 @@ import 'rest_timer_screen.dart';
 import '../state/rest_timer_controller.dart';
 import 'swap_exercise_screen.dart';
 import 'widgets/exercise_list.dart';
+import 'widgets/pr_celebration_banner.dart';
 import 'widgets/today_exercise_card.dart';
 import '../state/workout_live_activity.dart';
 import 'workout_finish_screen.dart';
+
+/// Um PR detectado ao finalizar um exercício, aguardando sua vez na faixa (ADR 0003, J2.6
+/// do design): nunca duas faixas empilhadas, a próxima só entra quando a anterior sai.
+typedef _PendingCelebration = ({
+  String exerciseName,
+  double weightKg,
+  double previousMaxKg,
+});
 
 class TodayWorkoutScreen extends ConsumerStatefulWidget {
   const TodayWorkoutScreen({super.key});
@@ -31,6 +41,7 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
   bool _cacheOpening = false;
   bool _cacheFailed = false;
   List<WorkoutExercise>? _cachedExercises;
+  final List<_PendingCelebration> _celebrationQueue = [];
 
   /// Da abertura da tela até o treino utilizável (plano + cache local prontos).
   final _readyTrace = AppTelemetry.instance.startTrace('workout_today_ready');
@@ -62,6 +73,9 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
     'repeticoes': e.repeticoes,
     'descanso': e.descanso,
     'modeloDeTreino': e.modeloDeTreino,
+    // Sem isto, reabrir a tela com o plano restaurado do cache (`_cachedExercises`) perderia
+    // a sugestão de carga — ela só vem no payload fresco de `GET /workout/today` (ADR 0003).
+    'loadSuggestion': e.loadSuggestion?.toJson(),
   };
   Future<void> _restoreCachedPlan(TodayWorkout today) async {
     try {
@@ -291,12 +305,45 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
     if (!mounted) return;
 
     final timerState = ref.read(restTimerProvider(restTimerKeyFor(effective)));
+    // A celebração nunca é suprimida por idade/saúde (ADR 0003, D4) — só o kill-switch
+    // (item 7) desliga tudo de uma vez, incluindo o que já tenha chegado no estado.
+    if (timerState.isPersonalRecord &&
+        ref.read(featureFlagsProvider).loadProgressionEnabled) {
+      ref
+          .read(restTimerProvider(restTimerKeyFor(effective)).notifier)
+          .acknowledgePersonalRecord();
+      final becomesVisible = _celebrationQueue.isEmpty;
+      setState(() {
+        _celebrationQueue.add((
+          exerciseName: effective.nome,
+          weightKg: parseWorkoutWeightKg(timerState.weight),
+          previousMaxKg: timerState.previousMaxKg ?? 0,
+        ));
+      });
+      // Fila nunca empilhada (ADR 0003, J2.6): só conta "exibida" quem está no topo agora;
+      // uma 2ª+ entrada só dispara o evento quando virar a visível, em _dismissCelebration.
+      if (becomesVisible) _trackCelebrationViewed();
+    }
     final wasSwapped = _sessionSwaps.containsKey(
       original.nome.trim().toLowerCase(),
     );
 
     if (timerState.finished && wasSwapped) {
       await _askPermanentSwap(original, effective);
+    }
+  }
+
+  // Sem exerciseId/nome de propósito: convenção do app (ver .github/TELEMETRY.md) é nunca
+  // mandar exercício/id para o Analytics, só valores fechados.
+  void _trackCelebrationViewed() {
+    AppTelemetry.instance.event('personal_record_celebration_viewed');
+  }
+
+  void _dismissCelebration() {
+    if (_celebrationQueue.isEmpty) return;
+    setState(() => _celebrationQueue.removeAt(0));
+    if (_celebrationQueue.isNotEmpty) {
+      _trackCelebrationViewed();
     }
   }
 
@@ -336,6 +383,7 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
             newReps: effective.repeticoes,
           );
       ref.invalidate(todayWorkoutProvider);
+      ref.invalidate(currentWorkoutProvider);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -381,8 +429,21 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
             ),
         ],
       ),
-      body: todayAsync.when(
-        data: (today) {
+      body: Column(
+        children: [
+          if (_celebrationQueue.isNotEmpty)
+            PrCelebrationBanner(
+              key: ValueKey(
+                'pr-celebration-${_celebrationQueue.first.exerciseName}-${_celebrationQueue.length}',
+              ),
+              exerciseName: _celebrationQueue.first.exerciseName,
+              weightKg: _celebrationQueue.first.weightKg,
+              previousMaxKg: _celebrationQueue.first.previousMaxKg,
+              onDismissed: _dismissCelebration,
+            ),
+          Expanded(
+            child: todayAsync.when(
+              data: (today) {
           if (today.isRest) {
             return Center(
               child: Padding(
@@ -575,9 +636,12 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
               ],
             ],
           );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text(l.errLoadTodayWorkout)),
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Center(child: Text(l.errLoadTodayWorkout)),
+            ),
+          ),
+        ],
       ),
       floatingActionButton:
           _cacheReady &&

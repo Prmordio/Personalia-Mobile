@@ -3,6 +3,46 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 
+/// Sugestão de carga por exercício (contrato `workout-execution` 1.0.0, ADR 0003). `null`
+/// quando o backend não manda o campo (versão antiga/offline) — mesmo tratamento de
+/// `no-history`: nenhuma UI, nunca "0 kg".
+class LoadSuggestion {
+  const LoadSuggestion.noHistory()
+    : baselineWeightKg = null,
+      suggestedWeightKg = null;
+  const LoadSuggestion.computed({
+    required double baseline,
+    required double suggested,
+  }) : baselineWeightKg = baseline,
+       suggestedWeightKg = suggested;
+
+  final double? baselineWeightKg;
+  final double? suggestedWeightKg;
+
+  /// `true` só para `{kind: 'computed'}` com os dois números presentes — qualquer outro
+  /// `kind` (incluindo um valor novo e desconhecido) vira "sem sugestão", por contrato.
+  bool get hasSuggestion => suggestedWeightKg != null;
+
+  static LoadSuggestion? tryParse(Object? json) {
+    if (json is! Map) return null;
+    if (json['kind'] != 'computed') return const LoadSuggestion.noHistory();
+    final baseline = (json['baselineWeightKg'] as num?)?.toDouble();
+    final suggested = (json['suggestedWeightKg'] as num?)?.toDouble();
+    if (baseline == null || suggested == null) {
+      return const LoadSuggestion.noHistory();
+    }
+    return LoadSuggestion.computed(baseline: baseline, suggested: suggested);
+  }
+
+  Map<String, dynamic>? toJson() => hasSuggestion
+      ? {
+          'kind': 'computed',
+          'baselineWeightKg': baselineWeightKg,
+          'suggestedWeightKg': suggestedWeightKg,
+        }
+      : {'kind': 'no-history'};
+}
+
 class WorkoutExercise {
   WorkoutExercise({
     required this.nome,
@@ -10,12 +50,14 @@ class WorkoutExercise {
     required this.repeticoes,
     this.modeloDeTreino,
     this.descanso,
+    this.loadSuggestion,
   });
   final String nome;
   final String? series;
   final String? repeticoes;
   final String? modeloDeTreino;
   final String? descanso;
+  final LoadSuggestion? loadSuggestion;
 
   factory WorkoutExercise.fromJson(Map<String, dynamic> json) =>
       WorkoutExercise(
@@ -25,6 +67,7 @@ class WorkoutExercise {
         modeloDeTreino: json['modeloDeTreino'],
         // GET /users/:id/training devolve `intervaloDescanso` ("90seg"); o treino de hoje, `descanso`.
         descanso: (json['descanso'] ?? json['intervaloDescanso'])?.toString(),
+        loadSuggestion: LoadSuggestion.tryParse(json['loadSuggestion']),
       );
 }
 
@@ -117,6 +160,50 @@ class WorkoutHistoryEntry {
       );
 }
 
+/// `isPersonalRecord`/`previousMaxKg` da response de `PUT .../exercises/:logId` (ADR 0003).
+class ExercisePersonalRecord {
+  const ExercisePersonalRecord({
+    required this.isPersonalRecord,
+    this.previousMaxKg,
+  });
+  final bool isPersonalRecord;
+  final double? previousMaxKg;
+
+  factory ExercisePersonalRecord.fromJson(Map<String, dynamic>? json) =>
+      ExercisePersonalRecord(
+        isPersonalRecord: json?['isPersonalRecord'] == true,
+        previousMaxKg: (json?['previousMaxKg'] as num?)?.toDouble(),
+      );
+}
+
+/// Um item de `personalRecords[]` da response de `PATCH .../finish` (ADR 0003).
+class SessionPersonalRecord {
+  const SessionPersonalRecord({
+    required this.exerciseName,
+    required this.currentKg,
+    required this.previousMaxKg,
+  });
+  final String exerciseName;
+  final double currentKg;
+  final double previousMaxKg;
+
+  factory SessionPersonalRecord.fromJson(Map<String, dynamic> json) =>
+      SessionPersonalRecord(
+        exerciseName: json['exerciseName'] ?? '',
+        currentKg: (json['currentKg'] as num?)?.toDouble() ?? 0,
+        previousMaxKg: (json['previousMaxKg'] as num?)?.toDouble() ?? 0,
+      );
+
+  static List<SessionPersonalRecord> listFrom(Object? json) =>
+      (json as List? ?? [])
+          .map(
+            (e) => SessionPersonalRecord.fromJson(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
+          .toList();
+}
+
 class DailyTip {
   DailyTip({required this.categoria, required this.texto});
   final String? categoria;
@@ -163,6 +250,36 @@ class ProgressInfo {
   final num? weightLostPercent;
 }
 
+/// Período grátis da loja em andamento (`storeTrial`, contrato `subscription` 1.1.0).
+class StoreTrialInfo {
+  const StoreTrialInfo({
+    required this.endsAt,
+    required this.willRenew,
+    this.productId,
+  });
+
+  /// Fim do período grátis = 1ª cobrança.
+  final DateTime endsAt;
+
+  /// `false` quando o usuário desligou a renovação na loja.
+  final bool willRenew;
+  final String? productId;
+
+  /// `null` se o campo vier ausente/nulo (backend antigo) ou malformado.
+  static StoreTrialInfo? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final endsAt = json['endsAt'];
+    final parsed = endsAt is String ? DateTime.tryParse(endsAt) : null;
+    if (parsed == null) return null;
+    final productId = json['productId'];
+    return StoreTrialInfo(
+      endsAt: parsed,
+      willRenew: json['willRenew'] == true,
+      productId: productId is String ? productId : null,
+    );
+  }
+}
+
 class SubscriptionInfo {
   SubscriptionInfo({
     required this.isValid,
@@ -171,6 +288,7 @@ class SubscriptionInfo {
     required this.isFreeTrial,
     this.provider,
     this.storeState,
+    this.storeTrial,
   });
   final bool isValid;
   final String? status;
@@ -184,6 +302,9 @@ class SubscriptionInfo {
 
   /// Estado informado pela loja: active, grace, canceled, on_hold, paused, pending, expired, revoked.
   final String? storeState;
+
+  /// Trial de 7 dias da loja. [isFreeTrial] continua sendo só o trial antigo do backend.
+  final StoreTrialInfo? storeTrial;
 
   /// Cobrança da renovação falhou; a loja mantém o acesso até [dueDate].
   bool get isInGracePeriod => isValid && storeState == 'grace';
@@ -201,6 +322,7 @@ class SubscriptionInfo {
         isFreeTrial: json['isFreeTrial'] ?? false,
         provider: json['provider'] as String?,
         storeState: json['storeState'] as String?,
+        storeTrial: StoreTrialInfo.tryParse(json['storeTrial']),
       );
 }
 
@@ -418,12 +540,17 @@ class AppApi {
     );
   }
 
-  Future<void> syncCachedWorkout(Map<String, dynamic> payload) async {
+  /// Devolve a response de `exercise` (`isPersonalRecord`/`previousMaxKg`) e `finish`
+  /// (`personalRecords[]`) — `null` para as demais ações, que não têm UI dependente da
+  /// response (ADR 0003). O chamador decide se espera por ela ou dispara e esquece.
+  Future<Map<String, dynamic>?> syncCachedWorkout(
+    Map<String, dynamic> payload,
+  ) async {
     final action = payload['_action'];
     if (action == null) {
       // Previously staged whole-workout payloads remain deliverable after upgrade.
       await _dio.post('/app/workout/log', data: payload);
-      return;
+      return null;
     }
     final session = Uri.encodeComponent(payload['sessionId'] as String);
     final path = '/app/workout/sessions/$session';
@@ -431,18 +558,23 @@ class AppApi {
     switch (action) {
       case 'start':
         await _dio.post(path, data: body);
+        return null;
       case 'exercise':
-        await _dio.put(
+        final response = await _dio.put(
           '$path/exercises/${Uri.encodeComponent(payload['logId'] as String)}',
           data: body,
         );
+        return response.data is Map
+            ? Map<String, dynamic>.from(response.data as Map)
+            : null;
       case 'removeExercise':
         await _dio.delete(
           '$path/exercises/${Uri.encodeComponent(payload['logId'] as String)}',
         );
+        return null;
       case 'finish':
         // Also trim finish operations already queued by an earlier app version.
-        await _dio.patch(
+        final response = await _dio.patch(
           path,
           data: {
             'ownerId': payload['ownerId'],
@@ -451,8 +583,12 @@ class AppApi {
             'feedback': payload['feedback'],
           },
         );
+        return response.data is Map
+            ? Map<String, dynamic>.from(response.data as Map)
+            : null;
       case 'cancel':
         await _dio.delete(path);
+        return null;
       default:
         throw StateError('Unknown workout operation');
     }

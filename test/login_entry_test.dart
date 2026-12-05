@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personalia_app/core/network/token_storage.dart';
 import 'package:personalia_app/core/providers.dart';
@@ -57,6 +58,8 @@ void main() {
   testWidgets(
     'an incomplete saved session can return from registration to email login',
     (tester) async {
+      // O onboarding lê a marca de bloqueio por idade no secure storage ao retomar.
+      FlutterSecureStorage.setMockInitialValues({});
       final storage = _Storage()..token = 'existing-session';
       final refresh = ValueNotifier<int>(0);
       final api = _IncompleteProfile();

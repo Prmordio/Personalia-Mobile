@@ -60,28 +60,46 @@ void main() {
       final id = cache.activeId!;
       expect(cache.startedAt, isNotNull);
       final requests = <Map<String, dynamic>>[];
-      await cache.sync((p) async => requests.add(p));
+      await cache.sync((p) async {
+        requests.add(p);
+        return null;
+      });
       expect(requests.map((p) => p['_action']), ['start']);
       expect(requests.single['startedAt'], endsWith('Z'));
       expect(cache.activeId, id);
       cache.capture(('Supino', 60, 3), record('', finished: false));
-      await cache.sync((p) async => requests.add(p));
+      await cache.sync((p) async {
+        requests.add(p);
+        return null;
+      });
       expect(requests.length, 1);
       cache.capture(('Supino', 60, 3), record('20'));
-      await cache.sync((p) async => requests.add(p));
+      await cache.sync((p) async {
+        requests.add(p);
+        return null;
+      });
       expect(requests.last['_action'], 'exercise');
       final log = requests.last['logId'];
       expect(cache.record(('Supino', 60, 3))!['weight'], '20');
       cache.capture(('Supino', 60, 3), record('25'));
-      await cache.sync((p) async => requests.add(p));
+      await cache.sync((p) async {
+        requests.add(p);
+        return null;
+      });
       expect(requests.last['logId'], log);
       expect(requests.last['weight'], '25');
       cache.capture(('Supino', 60, 3), record('', finished: false));
-      await cache.sync((p) async => requests.add(p));
+      await cache.sync((p) async {
+        requests.add(p);
+        return null;
+      });
       expect(requests.last['_action'], 'removeExercise');
       expect(requests.last['logId'], log);
       await cache.stage(id, payload());
-      await cache.sync((p) async => requests.add(p));
+      await cache.sync((p) async {
+        requests.add(p);
+        return null;
+      });
       expect(requests.last['_action'], 'finish');
       expect(requests.last['feedback'], 'good session');
       expect(requests.last.containsKey('exercises'), isFalse);
@@ -108,13 +126,17 @@ void main() {
         cache.sync((p) async {
           first.add(p);
           if (p['_action'] == 'exercise') throw StateError('offline');
+          return null;
         }),
         throwsStateError,
       );
       expect(first.map((p) => p['_action']), ['start', 'exercise']);
       final restored = WorkoutSessionCache(store, () async => token('a'));
       final retry = <Map<String, dynamic>>[];
-      await restored.sync((p) async => retry.add(p));
+      await restored.sync((p) async {
+        retry.add(p);
+        return null;
+      });
       expect(retry.map((p) => p['_action']), ['exercise', 'finish']);
       expect(retry.first['logId'], first.last['logId']);
       expect(restored.isPending(id), isFalse);
@@ -140,7 +162,10 @@ void main() {
       expect(data['drafts'][id]['status'], 'cancelled');
       final restored = WorkoutSessionCache(store, () async => token('a'));
       final actions = <String>[];
-      await restored.sync((p) async => actions.add(p['_action'] as String));
+      await restored.sync((p) async {
+        actions.add(p['_action'] as String);
+        return null;
+      });
       expect(actions, ['start', 'cancel']);
       expect(restored.isPending(id), isFalse);
     },
@@ -159,6 +184,7 @@ void main() {
         entered.complete();
         await release.future;
       }
+      return null;
     });
     await entered.future;
     cache.capture(('Supino', 60, 3), record('20'));
@@ -181,6 +207,7 @@ void main() {
         await release.future;
         throw StateError('response lost');
       }
+      return null;
     });
     await entered.future;
     await cache.cancel();
@@ -207,7 +234,10 @@ void main() {
       expect(restored.active, isNull);
       expect(restored.isPending(id), isTrue);
       final actions = <String>[];
-      await restored.sync((p) async => actions.add(p['_action'] as String));
+      await restored.sync((p) async {
+        actions.add(p['_action'] as String);
+        return null;
+      });
       expect(actions, ['start', 'cancel']);
     },
   );
@@ -355,9 +385,11 @@ void main() {
       await Future.wait([
         retry.sync((p) async {
           requests.add(p);
+          return null;
         }),
         retry.sync((p) async {
           requests.add(p);
+          return null;
         }),
       ]);
       expect(requests.length, 2);
@@ -368,6 +400,7 @@ void main() {
       await retry.stage(id, {...payload(), 'mood': 'changed again'});
       await retry.sync((p) async {
         requests.add(p);
+        return null;
       });
       expect(requests.length, 2);
     },
@@ -393,7 +426,10 @@ void main() {
       user = 'a';
       await cache.bind();
       expect(cache.pendingCount, 2);
-      await cache.sync((p) async => expect(p['ownerId'], 'a'));
+      await cache.sync((p) async {
+        expect(p['ownerId'], 'a');
+        return null;
+      });
     },
   );
   test(

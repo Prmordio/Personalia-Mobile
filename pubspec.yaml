@@ -17,7 +17,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 
-version: 3.4.7+47
+version: 3.6.0+49
 
 environment:
   sdk: ^3.13.0
@@ -55,6 +55,11 @@ dependencies:
   firebase_analytics: 11.6.0
   firebase_performance: 0.10.1+10
   in_app_purchase: ^3.3.1
+  # Importados direto (ADR 0002, D3): StoreKit 2 `isIntroductoryOfferEligible` e as ofertas
+  # do Play (`GooglePlayProductDetails`). Fixados na versão do lockfile; regredir em sandbox
+  # antes de atualizar.
+  in_app_purchase_storekit: 0.4.15
+  in_app_purchase_android: 0.5.5
   camera: ^0.12.2
   google_mlkit_pose_detection: ^0.16.1
   video_player: ^2.14.1

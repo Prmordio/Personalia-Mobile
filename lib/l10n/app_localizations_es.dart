@@ -474,12 +474,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingConfirmDataTitle => 'Revisa tus datos';
 
   @override
-  String get onboardingCpfTitle => '¿Cuál es tu CPF?';
-
-  @override
-  String get onboardingCpfHint => '000.000.000-00';
-
-  @override
   String get summaryName => 'Nombre';
 
   @override
@@ -662,15 +656,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get focusFullBody => 'Cuerpo completo';
-
-  @override
-  String freeTrialTitle(String name) {
-    return '🎁 7 días gratis desbloqueados, $name!';
-  }
-
-  @override
-  String get freeTrialSubtitle =>
-      'Aprovecha para dejar tu entrenamiento listo y explorar la app libremente.';
 
   @override
   String get generateWorkoutButton => 'Generar mi entrenamiento';
@@ -921,7 +906,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subscriptionRequiredDesc =>
-      'Tu período de prueba o suscripción terminó. Suscríbete a PersonalIA para generar tu entrenamiento — después de pagar, vuelve aquí y toca \"Generar mi entrenamiento\" de nuevo.';
+      'Necesitas una suscripción activa para generar tu entrenamiento.';
 
   @override
   String get btnNotNow => 'Ahora no';
@@ -1407,6 +1392,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get restBtnFinishExercise => 'Finalizar ejercicio';
 
   @override
+  String restLoadSuggestion(String weight) {
+    return '🎯 Meta de hoy: $weight kg';
+  }
+
+  @override
+  String get restLoadSuggestionUse => 'Usar este peso';
+
+  @override
+  String restLoadSuggestionSemantics(String weight) {
+    return 'Usar peso sugerido, $weight kilos';
+  }
+
+  @override
+  String get prCelebrationTitle => '🏆 ¡Nuevo récord!';
+
+  @override
+  String prCelebrationBody(String exercise, String weight, String delta) {
+    return '$exercise · $weight kg (+$delta)';
+  }
+
+  @override
+  String prCelebrationSemantics(String exercise, String weight, String delta) {
+    return 'Nuevo récord en $exercise: $weight kilos, $delta kilos por encima del anterior';
+  }
+
+  @override
+  String get prCelebrationDismiss => 'Cerrar aviso de récord';
+
+  @override
+  String prSummaryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '🏆 $count récords en este entrenamiento',
+      one: '🏆 1 récord en este entrenamiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prSummaryItem(String exercise, String weight, String delta) {
+    return '$exercise · $weight kg (+$delta)';
+  }
+
+  @override
   String get restCardioLastTime => 'Último tiempo';
 
   @override
@@ -1513,9 +1543,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errLoadReferral => 'No se pudo cargar.';
 
   @override
-  String get storePlansTitle => 'Suscripción PersonaliA';
-
-  @override
   String get storeUnavailable =>
       'La tienda no está disponible. Inténtalo más tarde.';
 
@@ -1546,10 +1573,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String storePricePerYear(String price) {
     return '$price/año';
   }
-
-  @override
-  String get storeAutoRenewalNotice =>
-      'La suscripción se renueva automáticamente. Revisa el período y las condiciones en la tienda antes de confirmar.';
 
   @override
   String get storeTerms => 'Términos de uso';
@@ -1619,13 +1642,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboardingProfileFormSubtitle =>
       'Estos datos son necesarios para finalizar tu registro y generar tu entrenamiento.';
-
-  @override
-  String get onboardingCpfPrivacy =>
-      'Solicitamos el CPF para identificar al titular en el registro de aceptación de los términos. No se utiliza para definir tu entrenamiento. Consulta los términos para saber cómo se tratan tus datos.';
-
-  @override
-  String get onboardingCpfLabel => 'CPF';
 
   @override
   String get onboardingProfileFormError =>
@@ -2379,4 +2395,226 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get menuSubscriptionInactive => 'Sin suscripción activa';
+
+  @override
+  String get onboardingAgeBlockedTitle =>
+      'PersonaliA no está disponible para tu edad';
+
+  @override
+  String get onboardingAgeBlockedBody =>
+      'Por eso, no podemos continuar tu registro. Al salir, eliminaremos la cuenta que acabas de crear y los datos que ingresaste.';
+
+  @override
+  String get onboardingAgeBlockedExit => 'Salir';
+
+  @override
+  String get onboardingAgeBlockedExiting => 'Saliendo…';
+
+  @override
+  String get onboardingAgeBlockedDone => 'Tu cuenta fue eliminada.';
+
+  @override
+  String get onboardingGuardianConsent =>
+      'Soy menor de 18 años y mis padres o tutores saben que uso PersonaliA. Entrenaré con la guía de un profesional en el gimnasio.';
+
+  @override
+  String get onboardingGuardianConsentAnnounce =>
+      'Nueva confirmación necesaria para menores de 18 años.';
+
+  @override
+  String get onboardingGuardianConsentRequired =>
+      'Marca la confirmación de tus padres o tutores para continuar.';
+
+  @override
+  String get healthRedFlagNotice =>
+      'PersonaliA no sustituye la evaluación médica. Si estás embarazada, tienes un problema cardíaco, tuviste una cirugía reciente o sientes dolor fuerte, consulta a un profesional de salud antes de entrenar.';
+
+  @override
+  String get editProfileBirthDateInvalid =>
+      'Esta fecha de nacimiento no se puede usar. Revísala e inténtalo de nuevo.';
+
+  @override
+  String get paywallTitle =>
+      'Tu entrenador personal con IA, cada día en el gimnasio';
+
+  @override
+  String paywallPlanSummary(String days, String focus, String minutes) {
+    return 'Todo listo para armar tu plan: ${days}x/semana · $focus · $minutes min';
+  }
+
+  @override
+  String get paywallBenefitPlan => 'Un plan de 12 semanas hecho para ti';
+
+  @override
+  String get paywallBenefitCamera => 'Análisis de tu técnica con la cámara';
+
+  @override
+  String get paywallBenefitAssistant => 'Asistente y lector de máquinas';
+
+  @override
+  String get paywallBenefitReports => 'Informes de tu evolución';
+
+  @override
+  String get paywallPlanMonthly => 'Mensual';
+
+  @override
+  String get paywallPlanYearly => 'Anual';
+
+  @override
+  String paywallPriceMonthly(String price) {
+    return '$price/mes';
+  }
+
+  @override
+  String paywallPriceYearly(String price) {
+    return '$price/año';
+  }
+
+  @override
+  String paywallYearlyPerMonth(String price) {
+    return '≈ $price/mes';
+  }
+
+  @override
+  String paywallYearlySave(String percent) {
+    return 'Ahorra $percent%';
+  }
+
+  @override
+  String paywallPlanSemantics(
+    String plan,
+    String price,
+    String perMonth,
+    String save,
+  ) {
+    return '$plan, $price$perMonth$save';
+  }
+
+  @override
+  String get paywallCtaTrial => 'Empezar 7 días gratis';
+
+  @override
+  String paywallCtaMonthly(String price) {
+    return 'Suscribirse por $price/mes';
+  }
+
+  @override
+  String paywallCtaYearly(String price) {
+    return 'Suscribirse por $price/año';
+  }
+
+  @override
+  String paywallTrialToday(String zero) {
+    return 'Hoy: $zero';
+  }
+
+  @override
+  String paywallTrialThenMonthly(String date, String price) {
+    return 'Desde el $date: $price/mes';
+  }
+
+  @override
+  String paywallTrialThenYearly(String date, String price) {
+    return 'Desde el $date: $price/año';
+  }
+
+  @override
+  String paywallTrialCompactMonthly(String zero, String price) {
+    return 'Hoy: $zero · luego $price/mes';
+  }
+
+  @override
+  String paywallTrialCompactYearly(String zero, String price) {
+    return 'Hoy: $zero · luego $price/año';
+  }
+
+  @override
+  String get paywallRenewalNoticeIos =>
+      'Se renueva automáticamente. Cancela al menos 24 horas antes del fin del período en Ajustes > Suscripciones.';
+
+  @override
+  String get paywallRenewalNoticeAndroid =>
+      'Se renueva automáticamente. Cancela cuando quieras en Google Play > Suscripciones.';
+
+  @override
+  String get paywallLoading => 'Cargando planes';
+
+  @override
+  String get paywallLoadError => 'No pudimos cargar los planes ahora.';
+
+  @override
+  String get paywallOffline =>
+      'No tienes conexión. Conéctate para ver los planes.';
+
+  @override
+  String get paywallVerifying => 'Confirmando tu suscripción…';
+
+  @override
+  String get paywallVerifyDelayedTitle => 'Aún no pudimos confirmarla.';
+
+  @override
+  String get paywallVerifyDelayedBody =>
+      'Tu compra está registrada en la tienda. Inténtalo de nuevo en unos instantes.';
+
+  @override
+  String get paywallVerifyRetry => 'Intentar de nuevo';
+
+  @override
+  String get paywallPendingTitle => 'Esperando aprobación';
+
+  @override
+  String get paywallPendingBody =>
+      'En cuanto se apruebe la compra, desbloquearemos tu entrenamiento. No necesitas comprar de nuevo.';
+
+  @override
+  String get paywallPendingOk => 'Entendido';
+
+  @override
+  String get paywallRestoreNone =>
+      'No se encontró ninguna suscripción en esta cuenta de la tienda.';
+
+  @override
+  String get paywallClose => 'Cerrar planes';
+
+  @override
+  String get homeNeverSubscribedTitle =>
+      'Tu entrenamiento personalizado está a un paso';
+
+  @override
+  String get homeNeverSubscribedBody =>
+      'Elige un plan y armamos tu entrenamiento al instante.';
+
+  @override
+  String get homeNeverSubscribedCta => 'Ver planes';
+
+  @override
+  String get homePendingTitle => 'Esperando la aprobación de la compra';
+
+  @override
+  String get homePendingBody =>
+      'En cuanto se apruebe, desbloquearemos tu entrenamiento.';
+
+  @override
+  String get homePendingCheck => 'Verificar ahora';
+
+  @override
+  String get homePendingStill => 'La compra sigue esperando aprobación.';
+
+  @override
+  String subscriptionTrialRenewsOn(String date) {
+    return 'Tu suscripción empieza el $date';
+  }
+
+  @override
+  String subscriptionTrialRenewsBody(String store) {
+    return 'Puedes cancelar cuando quieras en $store.';
+  }
+
+  @override
+  String menuSubscriptionStoreTrial(String date) {
+    return 'Prueba gratis · el cobro empieza el $date';
+  }
+
+  @override
+  String get menuSubscriptionPurchasePending => 'Esperando aprobación';
 }

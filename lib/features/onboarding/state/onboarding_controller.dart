@@ -1,14 +1,23 @@
-import '../../../core/validation/cpf_validator.dart';
 import 'dart:async';
-import '../../../core/telemetry/app_telemetry.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/remote_config/app_remote_config.dart';
+import '../../../core/telemetry/app_telemetry.dart';
+import '../../../core/telemetry/user_telemetry_sync.dart' show jwtSubject;
+import '../../../core/providers.dart';
 import '../../home/data/app_api.dart';
+import '../../home/state/feature_access.dart';
+import '../data/age_block_store.dart';
 import '../data/onboarding_api.dart';
+import '../domain/age_policy.dart';
+
+/// Origem do paywall mostrado dentro do onboarding (`paywall_viewed.source`).
+const paywallSourceOnboarding = 'onboarding';
+const paywallSourceSubscriptionRequired = 'subscription_required';
 
 enum OnboardingStep {
   name,
-  cpf,
   disclaimer,
   gender,
   birthDate,
@@ -24,7 +33,9 @@ enum OnboardingStep {
   gymTime,
   cardio,
   trainingFocus,
-  freeTrial,
+
+  /// Paywall em tela cheia (substitui o antigo anúncio do trial do backend).
+  paywall,
   generating,
   done,
 }
@@ -57,6 +68,9 @@ class OnboardingState {
     this.trainingFocus,
     this.preferredGymTime,
     this.generationTimedOut = false,
+    this.ageBlocked = false,
+    this.guardianAcknowledged = false,
+    this.paywallSource = paywallSourceOnboarding,
   });
 
   final OnboardingStep step;
@@ -73,9 +87,12 @@ class OnboardingState {
   final num? height;
   final String email;
 
-  // Disclaimer + CPF
+  // Termos. O CPF saiu do onboarding: só é reenviado se a conta antiga já tinha um.
   final bool disclaimerAccepted;
   final String cpf;
+
+  /// Ciência dos responsáveis (menores de 18).
+  final bool guardianAcknowledged;
 
   // Anamnese
   final String? mainGoal;
@@ -94,6 +111,16 @@ class OnboardingState {
   final String? preferredGymTime;
 
   final bool generationTimedOut;
+
+  /// O backend recusou a idade (`AGE_BELOW_MINIMUM`): só resta sair (e apagar a conta).
+  final bool ageBlocked;
+
+  /// `source` do paywall do onboarding: `onboarding` ou `subscription_required`.
+  final String paywallSource;
+
+  /// Menor de 18 pela data informada (só no aparelho; nunca vai para analytics).
+  bool isMinorAt(DateTime today) =>
+      birthDate != null && ageOn(birthDate!, today) < adultAge;
 
   OnboardingState copyWith({
     OnboardingStep? step,
@@ -123,6 +150,9 @@ class OnboardingState {
     String? preferredGymTime,
     bool clearPreferredGymTime = false,
     bool? generationTimedOut,
+    bool? ageBlocked,
+    bool? guardianAcknowledged,
+    String? paywallSource,
   }) {
     return OnboardingState(
       step: step ?? this.step,
@@ -155,6 +185,9 @@ class OnboardingState {
           ? null
           : (preferredGymTime ?? this.preferredGymTime),
       generationTimedOut: generationTimedOut ?? this.generationTimedOut,
+      ageBlocked: ageBlocked ?? this.ageBlocked,
+      guardianAcknowledged: guardianAcknowledged ?? this.guardianAcknowledged,
+      paywallSource: paywallSource ?? this.paywallSource,
     );
   }
 }
@@ -165,17 +198,51 @@ const _anamnesisOrder = [
   OnboardingStep.activityLevel,
 ];
 
+/// `true` quando o paywall do fim do onboarding deve ser pulado: assinatura válida ou conta
+/// na allowlist `unlimited_access_email_hashes` (ex.: conta demo da revisão da Apple).
+typedef HasPaidAccess = Future<bool> Function(String email);
+
+/// `sub` do JWT da sessão atual (dono da marca de bloqueio por idade); `null` sem sessão.
+typedef ReadUserId = Future<String?> Function();
+
 class OnboardingController extends StateNotifier<OnboardingState> {
-  OnboardingController(this._api, this._appApi)
-    : super(const OnboardingState());
+  OnboardingController(
+    this._api,
+    this._appApi, {
+    AgeBlockStore? ageBlockStore,
+    HasPaidAccess? hasPaidAccess,
+    ReadUserId? readUserId,
+    DateTime Function()? clock,
+  }) : _ageBlockStore = ageBlockStore ?? AgeBlockStore(),
+       _hasPaidAccess = hasPaidAccess ?? ((_) async => false),
+       _readUserId = readUserId ?? (() async => null),
+       _clock = clock ?? DateTime.now,
+       super(const OnboardingState());
 
   final OnboardingApi _api;
   final AppApi _appApi;
+  final AgeBlockStore _ageBlockStore;
+  final HasPaidAccess _hasPaidAccess;
+  final ReadUserId _readUserId;
+  final DateTime Function() _clock;
+
+  Future<String?> _userId() async {
+    try {
+      return await _readUserId();
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Carrega o status atual (chamado ao entrar na wizard) e pula pro passo certo,
   /// pré-preenchendo o que já foi salvo — cobre o caso do usuário fechar o app no meio.
   Future<void> resume() async {
     state = state.copyWith(loading: true, error: null);
+    // Bloqueio por idade sobrevive ao app fechado: volta direto para a tela de saída.
+    if (await _ageBlockStore.isBlockedFor(await _userId())) {
+      state = state.copyWith(loading: false, resumed: true, ageBlocked: true);
+      return;
+    }
     try {
       final status = await _api.getStatus();
       final p = status.profile;
@@ -192,6 +259,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
         email: p.email ?? '',
         cpf: p.cpf ?? '',
         disclaimerAccepted: status.disclaimerAccepted,
+        guardianAcknowledged: status.guardianAcknowledged == true,
         mainGoal: a?.mainGoal,
         hasDiseases: a?.hasDiseases,
         diseases: a?.diseases ?? '',
@@ -214,8 +282,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
 
   OnboardingStep _stepFor(String nextStep) {
     switch (nextStep) {
-      case 'DISCLAIMER_CPF':
-        return OnboardingStep.cpf;
+      // "Termos pendentes" (o nome é legado: não implica CPF). Os termos ficam no Perfil 2/2.
       case 'ANAMNESIS':
         return OnboardingStep.mainGoal;
       case 'TRAINING_PREFERENCES':
@@ -227,15 +294,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     }
   }
 
-  DateTime? _parseBrDate(String ddMMyyyy) {
-    final parts = ddMMyyyy.split('/');
-    if (parts.length != 3) return null;
-    final day = int.tryParse(parts[0]);
-    final month = int.tryParse(parts[1]);
-    final year = int.tryParse(parts[2]);
-    if (day == null || month == null || year == null) return null;
-    return DateTime(year, month, day);
-  }
+  DateTime? _parseBrDate(String ddMMyyyy) => parseBrDate(ddMMyyyy);
 
   String _formatBrDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
@@ -245,13 +304,10 @@ class OnboardingController extends StateNotifier<OnboardingState> {
 
   void goTo(OnboardingStep step) => state = state.copyWith(step: step);
 
-  // --- Nome → CPF → Disclaimer ---
+  // --- Nome → Disclaimer ---
 
   void setName(String value) =>
-      state = state.copyWith(name: value, step: OnboardingStep.cpf);
-
-  void setCpf(String value) =>
-      state = state.copyWith(cpf: value, step: OnboardingStep.disclaimer);
+      state = state.copyWith(name: value, step: OnboardingStep.disclaimer);
 
   void setDisclaimerAccepted(bool value) =>
       state = state.copyWith(disclaimerAccepted: value);
@@ -284,23 +340,26 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     step: OnboardingStep.profileConfirmation,
   );
 
-  /// Confirma perfil + CPF/disclaimer juntos (telas separadas, mas um único ponto de
-  /// envio, na revisão final). A senha já foi criada no cadastro por email. Ordem importa: o endpoint de disclaimer exige name/email já
-  /// persistidos no backend, por isso perfil vai primeiro.
+  /// Confirma perfil + termos juntos (Perfil 1/2 e 2/2, um único ponto de envio). Ordem
+  /// importa: o endpoint de disclaimer exige name/email já persistidos, por isso o perfil
+  /// vai primeiro. A idade mínima não é checada aqui: quem decide é o backend
+  /// (`AGE_BELOW_MINIMUM`); [minAge] só define a faixa que exige os responsáveis.
   Future<bool> submitProfileForm({
     required String name,
-    required String cpf,
     required String gender,
     required DateTime birthDate,
     required num weight,
     required num height,
     required String email,
     required bool accepted,
+    bool guardianAcknowledged = false,
+    int minAge = defaultMinUserAge,
   }) async {
-    final cpfError = cpfErrorKey(cpf);
+    final band = ageBandOf(ageOn(birthDate, _clock()), minAge: minAge);
     final errors = <String, String>{
-      'cpf': ?cpfError,
       if (!accepted) 'accepted': 'disclaimerCheckbox',
+      if (band == AgeBand.minor && !guardianAcknowledged)
+        'guardian': 'onboardingGuardianConsentRequired',
     };
     if (errors.isNotEmpty) {
       state = state.copyWith(fieldErrors: errors);
@@ -308,13 +367,16 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     }
     state = state.copyWith(
       name: name,
-      cpf: cpf,
       gender: gender,
       birthDate: birthDate,
       weight: weight,
       height: height,
       email: email,
       disclaimerAccepted: accepted,
+      // A tela só manda `true` com o checkbox visível (faixa local 16–17 ou pedido do
+      // backend via GUARDIAN_ACK_REQUIRED, ex.: fuso no aniversário ou idade mínima
+      // diferente entre Remote Config e backend): aqui o aceite não é descartado.
+      guardianAcknowledged: guardianAcknowledged,
       fieldErrors: const {},
       error: null,
       step: OnboardingStep.profileConfirmation,
@@ -334,6 +396,13 @@ class OnboardingController extends StateNotifier<OnboardingState> {
         height: state.height!,
         email: state.email,
       );
+    } on AgeBelowMinimumException {
+      // Nada foi gravado no backend. Sem parâmetros no evento: nem idade nem data.
+      final userId = await _userId();
+      if (userId != null) await _ageBlockStore.markBlocked(userId);
+      AppTelemetry.instance.event('onboarding_age_blocked');
+      state = state.copyWith(loading: false, ageBlocked: true);
+      return false;
     } on OnboardingValidationException catch (e) {
       state = state.copyWith(
         loading: false,
@@ -359,19 +428,29 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     try {
       await _api.acceptDisclaimer(
         accepted: state.disclaimerAccepted,
-        cpf: state.cpf,
+        // CPF opcional (contrato 1.1.0): vazio não vai na requisição.
+        cpf: state.cpf.isEmpty ? null : state.cpf,
+        guardianAcknowledged: state.guardianAcknowledged,
       );
+    } on GuardianAckRequiredException {
+      state = state.copyWith(
+        loading: false,
+        fieldErrors: const {'guardian': 'onboardingGuardianConsentRequired'},
+        step: OnboardingStep.disclaimer,
+      );
+      return false;
     } on OnboardingValidationException catch (e) {
-      final step = e.errors.containsKey('cpf')
-          ? OnboardingStep.cpf
-          : OnboardingStep.disclaimer;
-      state = state.copyWith(loading: false, fieldErrors: e.errors, step: step);
+      state = state.copyWith(
+        loading: false,
+        fieldErrors: e.errors,
+        step: OnboardingStep.disclaimer,
+      );
       return false;
     } on OnboardingConflictException catch (e) {
       state = state.copyWith(
         loading: false,
         fieldErrors: {e.field: e.message},
-        step: OnboardingStep.cpf,
+        step: OnboardingStep.disclaimer,
       );
       return false;
     } catch (_) {
@@ -382,9 +461,16 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       return false;
     }
 
+    // Menores: sem sinais de personalização de anúncios (LGPD Art. 14 / GDPR-K).
+    if (state.isMinorAt(_clock())) {
+      AppTelemetry.instance.setAdPersonalizationAllowed(false);
+    }
     state = state.copyWith(loading: false, step: OnboardingStep.mainGoal);
     return true;
   }
+
+  /// Apaga a marca local do bloqueio por idade (depois de "Sair").
+  Future<void> clearAgeBlock() => _ageBlockStore.clear();
 
   // --- Anamnese ---
 
@@ -539,11 +625,12 @@ class OnboardingController extends StateNotifier<OnboardingState> {
         trainingFocus: state.trainingFocus!,
         preferredGymTime: state.preferredGymTime,
       );
-      state = state.copyWith(loading: false, step: OnboardingStep.freeTrial);
       AppTelemetry.instance.event('onboarding_completed', {
         'training_focus': state.trainingFocus,
         'days_per_week': state.trainingDaysPerWeek,
+        'is_minor': state.isMinorAt(_clock()),
       });
+      await _routeAfterPreferences();
       return true;
     } on OnboardingValidationException catch (e) {
       state = state.copyWith(
@@ -561,10 +648,37 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     }
   }
 
+  /// Assinante ou conta isenta pula o paywall e gera direto; os demais veem o paywall.
+  /// Falha ao checar = mostra o paywall (ele mesmo trata "já assinante").
+  Future<void> _routeAfterPreferences() async {
+    var hasAccess = false;
+    try {
+      hasAccess = await _hasPaidAccess(state.email);
+    } catch (_) {}
+    if (!mounted) return;
+    if (hasAccess) {
+      state = state.copyWith(loading: false);
+      proceedToGenerate();
+      return;
+    }
+    state = state.copyWith(
+      loading: false,
+      step: OnboardingStep.paywall,
+      paywallSource: paywallSourceOnboarding,
+    );
+  }
+
+  // --- Paywall ---
+
+  /// "Agora não" (ou voltar): nenhum treino é gerado; a Home mostra o "Ver planos".
+  void skipPaywall() => state = state.copyWith(step: OnboardingStep.done);
+
+  /// Compra aguardando aprovação (Ask to Buy): vai para a Home sem gerar o treino.
+  void purchasePending() => state = state.copyWith(step: OnboardingStep.done);
+
   // --- Geração automática do treino ---
 
-  /// Chamado pela tela de anúncio do período grátis — só depois disso a geração de verdade
-  /// começa (o backend concede o trial, se elegível, no início de POST /app/workout/generate).
+  /// Depois da compra verificada (ou de pular o paywall por já ter acesso).
   void proceedToGenerate() => unawaited(_startGenerating());
 
   Future<void> _startGenerating() async {
@@ -575,9 +689,18 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     );
     try {
       final start = await _appApi.generateWorkout();
+      if (!mounted) return;
+      if (start == GenerationStart.subscriptionRequired) {
+        // Sem acesso (ex.: compra ainda não refletida no backend): volta ao paywall.
+        state = state.copyWith(
+          step: OnboardingStep.paywall,
+          paywallSource: paywallSourceSubscriptionRequired,
+          loading: false,
+        );
+        return;
+      }
       if (start != GenerationStart.started) {
-        // Sem assinatura (trial já usado) ou plano bloqueado: nada vai ser gerado — vai pra Home,
-        // que mostra o "Assinar" / o card do plano.
+        // Plano bloqueado: nada vai ser gerado — vai pra Home, que mostra o card do plano.
         state = state.copyWith(step: OnboardingStep.done, loading: false);
         return;
       }
@@ -604,8 +727,31 @@ class OnboardingController extends StateNotifier<OnboardingState> {
 
 final onboardingControllerProvider =
     StateNotifierProvider<OnboardingController, OnboardingState>((ref) {
+      final appApi = ref.watch(appApiProvider);
       return OnboardingController(
         ref.watch(onboardingApiProvider),
-        ref.watch(appApiProvider),
+        appApi,
+        readUserId: () async {
+          final token = await ref.read(tokenStorageProvider).read();
+          return token == null ? null : jwtSubject(token);
+        },
+        hasPaidAccess: (email) async {
+          if ((await appApi.getSubscription()).isValid) return true;
+          if (email.trim().isEmpty) return false;
+          final hashes = await ref.read(unlimitedAccessHashesProvider.future);
+          return hashes.contains(hashEmail(email));
+        },
       );
     });
+
+/// Idade mínima do Remote Config (`min_user_age`); padrão 16 sem rede. Só antecipa a
+/// interface (faixa do checkbox dos responsáveis e a edição de perfil): o backend decide.
+final minUserAgeProvider = Provider<int>(
+  (ref) => ref
+      .watch(remoteConfigProvider)
+      .maybeWhen(
+        data: (config) =>
+            parseMinUserAge(config.getString(RemoteConfigKeys.minUserAge)),
+        orElse: () => defaultMinUserAge,
+      ),
+);
