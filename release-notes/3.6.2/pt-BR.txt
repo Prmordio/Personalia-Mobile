@@ -1,0 +1,6 @@
+- Melhoria no diagnóstico de notificações push no iOS via Crashlytics para identificar problemas de APNs
+- Corrigido congelamento do checkout de pagamento (aumento de timeout do StoreKit 2 de 3s para 5s)
+- Adicionado cache local de verificação de elegibilidade de trial para evitar múltiplas chamadas ao StoreKit
+- Registros de debug agora aparecem no Firebase Crashlytics para melhor diagnóstico
+- AppDelegate agora registra explicitamente para notificações remotas (APNs)
+- Callbacks de APNs adicionados para melhor diagnóstico e debugging
