@@ -36,7 +36,7 @@ import FirebaseCrashlytics
     _ application: UIApplication,
     didFailToRegisterForRemoteNotificationsWithError error: Error
   ) {
-    var userInfo = ["event": "apns_registration_failed"]
+    var userInfo: [String: Any] = ["event": "apns_registration_failed"]
     if let nsError = error as? NSError {
       userInfo["code"] = nsError.code
       userInfo["domain"] = nsError.domain

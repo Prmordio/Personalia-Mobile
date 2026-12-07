@@ -1,0 +1,3 @@
+- Corregido error de compilación de iOS en AppDelegate.swift
+- Mejorada estabilidad general de la aplicación
+- Ajustes internos de tipos de datos
