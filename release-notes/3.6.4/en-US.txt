@@ -1,3 +1,0 @@
-- Fixed iOS compilation error related to Firebase Crashlytics
-- Updated Firebase Crashlytics to version compatible with current dependencies
-- Improved overall application stability
