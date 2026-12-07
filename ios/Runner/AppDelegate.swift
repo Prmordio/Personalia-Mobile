@@ -13,8 +13,32 @@ import UserNotifications
     // consiga exibir notificações locais com o app em primeiro plano (iOS 10+).
     if #available(iOS 10.0, *) {
       UNUserNotificationCenter.current().delegate = self
+      // Debug: registra para APNs remotas (necessário para FCM no iOS)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+        UIApplication.shared.registerForRemoteNotifications()
+        print("📱 iOS: registrou para notificações remotas (APNs)")
+      }
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+  ) {
+    // APNs token recebido com sucesso
+    let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+    print("🔔 iOS APNs token: \(token.prefix(20))...")
+    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didFailToRegisterForRemoteNotificationsWithError error: Error
+  ) {
+    // APNs não conseguiu registrar (sandbox, certificate inválido, etc)
+    print("❌ iOS APNs falhou: \(error.localizedDescription)")
+    super.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
