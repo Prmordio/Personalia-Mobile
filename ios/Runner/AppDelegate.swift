@@ -2,6 +2,7 @@ import Flutter
 import ActivityKit
 import UIKit
 import UserNotifications
+import FirebaseCrashlytics
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -13,10 +14,10 @@ import UserNotifications
     // consiga exibir notificações locais com o app em primeiro plano (iOS 10+).
     if #available(iOS 10.0, *) {
       UNUserNotificationCenter.current().delegate = self
-      // Debug: registra para APNs remotas (necessário para FCM no iOS)
+      // Registra para APNs remotas (necessário para FCM no iOS)
       DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
         UIApplication.shared.registerForRemoteNotifications()
-        print("📱 iOS: registrou para notificações remotas (APNs)")
+        Crashlytics.crashlytics().record(error: NSError(domain: "APNs", code: 0, userInfo: ["event": "ios_registered_for_remote_notifications"]))
       }
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
@@ -26,9 +27,8 @@ import UserNotifications
     _ application: UIApplication,
     didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
   ) {
-    // APNs token recebido com sucesso
     let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-    print("🔔 iOS APNs token: \(token.prefix(20))...")
+    Crashlytics.crashlytics().record(error: NSError(domain: "APNs", code: 1, userInfo: ["event": "apns_token_received", "token_prefix": String(token.prefix(20))]))
     super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
   }
 
@@ -36,8 +36,13 @@ import UserNotifications
     _ application: UIApplication,
     didFailToRegisterForRemoteNotificationsWithError error: Error
   ) {
-    // APNs não conseguiu registrar (sandbox, certificate inválido, etc)
-    print("❌ iOS APNs falhou: \(error.localizedDescription)")
+    var userInfo = ["event": "apns_registration_failed"]
+    if let nsError = error as? NSError {
+      userInfo["code"] = nsError.code
+      userInfo["domain"] = nsError.domain
+    }
+    userInfo["description"] = error.localizedDescription
+    Crashlytics.crashlytics().record(error: NSError(domain: "APNs", code: 2, userInfo: userInfo))
     super.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
   }
 
