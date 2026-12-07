@@ -25,33 +25,28 @@ flutter test                       # todos os testes devem passar
 - [ ] Formato: `X.Y.Z+BUILD` (ex: 3.6.2+51)
 
 ### 3. **Release Notes** 🚨 OBRIGATÓRIO
-Adicionar release notes em **PT, EN e ES** em um arquivo ou no commit message.
+Adicionar release notes em **PT, EN e ES** em arquivos `.txt` separados.
 
-**Formato esperado:**
-
+**Padrão obrigatório:**
 ```
-## Release Notes - 3.6.2
+release-notes/X.Y.Z/
+  ├── pt-BR.txt    (linhas com bullets simples)
+  ├── en-US.txt    (tradução exata)
+  └── es-ES.txt    (tradução exata)
+```
 
-### 🇧🇷 Português
+**Formato em cada arquivo (.txt):**
+```
 - Melhorias no diagnóstico de notificações push no iOS
 - Corrigido congelamento do checkout de pagamento
 - Adicionados logs de debug via Crashlytics
-
-### 🇺🇸 English
-- Improved push notification diagnostics on iOS
-- Fixed payment checkout freeze
-- Added debug logs via Crashlytics
-
-### 🇪🇸 Español
-- Mejora del diagnóstico de notificaciones push en iOS
-- Corregido congelamiento del checkout de pago
-- Se añadieron registros de depuración vía Crashlytics
 ```
 
-**Onde adicionar:**
-- Opção A: Em um arquivo `RELEASE_NOTES.md` (recomendado para releases grandes)
-- Opção B: No git commit message (pequenos fixes)
-- Opção C: Em um `docs/releases/X.Y.Z.md`
+**Exemplo:**
+```bash
+mkdir -p release-notes/3.6.2
+# Criar os 3 arquivos de texto simples com bullets
+```
 
 ### 4. **Código Sensível**
 - [ ] ❌ **NUNCA** commitar: `.key`, `.p8`, `secrets`, certificados, credenciais
