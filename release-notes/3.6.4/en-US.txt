@@ -1,3 +1,0 @@
-- Fixed iOS compilation error in AppDelegate.swift
-- Improved overall application stability
-- Internal data type adjustments
