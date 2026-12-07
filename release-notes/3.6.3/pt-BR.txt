@@ -1,0 +1,5 @@
+- Melhorias no diagnóstico de notificações push no iOS via Crashlytics
+- Corrigido congelamento do checkout de pagamento (timeout StoreKit 2)
+- Adicionados callbacks de APNs para debug automático
+- Implementado fallback automático para sandbox em validações de pagamento
+- Logs de FCM agora aparecem no Crashlytics para melhor diagnóstico
