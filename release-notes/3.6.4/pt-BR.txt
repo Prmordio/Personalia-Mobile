@@ -1,3 +1,3 @@
-- Corrigido erro de compilação do iOS com atualização do Firebase Crashlytics
-- Atualizado Firebase (Core, Messaging, Crashlytics, Analytics, Performance, Remote Config e App Check) para versões compatíveis
-- Melhorada estabilidade geral da aplicação com dependências mais recentes
+- Corrigido erro de compilação do iOS relacionado ao Firebase Crashlytics
+- Atualizado Firebase Crashlytics para versão compatível com dependências atuais
+- Melhorada estabilidade geral da aplicação
