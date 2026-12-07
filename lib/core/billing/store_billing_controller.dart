@@ -160,6 +160,9 @@ class StoreBillingController extends StateNotifier<StoreBillingState> {
   final _launchedProducts = <String>{};
   bool _restoring = false;
 
+  /// Cache de elegibilidade de trial no iOS (SK2) por sessão.
+  final _eligibilityCache = <String, bool>{};
+
   @visibleForTesting
   Future<void> get pendingVerification => _queue;
   TargetPlatform get _target => _platform ?? defaultTargetPlatform;
@@ -175,6 +178,7 @@ class StoreBillingController extends StateNotifier<StoreBillingState> {
     // anterior (compra confirmada, "nada a restaurar", confirmação atrasada) não sobrevivem
     // a um reload nem a uma troca de conta. `pending` continua: a loja mantém a compra
     // pendente (Ask to Buy) até resolver, e a troca de conta abaixo também o limpa.
+    _eligibilityCache.clear();  // Limpa cache de elegibilidade ao recarregar
     state = state.copyWith(
       offers: const [],
       loading: true,
@@ -197,6 +201,7 @@ class StoreBillingController extends StateNotifier<StoreBillingState> {
         _unverified = null;
         _trialProducts.clear();
         _launchedProducts.clear();
+        _eligibilityCache.clear();  // Limpa cache de elegibilidade do usuário anterior
         state = state.copyWith(pending: false, verifyDelayed: false);
       }
       _userId = userId;
@@ -267,16 +272,25 @@ class StoreBillingController extends StateNotifier<StoreBillingState> {
   }
 
   /// Só no iOS; falha ou demora = não elegível (D3).
+  /// Timeout aumentado para 5s para permitir SK2 inicializar em primeira execução.
   Future<Map<String, bool>> _iosEligibility(Set<String> ids) async {
     if (_provider != 'apple') return const {};
     final result = <String, bool>{};
     await Future.wait(
       ids.map((id) async {
+        // Check cache local primeiro (mesma sessão)
+        if (_eligibilityCache.containsKey(id)) {
+          result[id] = _eligibilityCache[id]!;
+          return;
+        }
         try {
           result[id] = await _introEligibility(id)
-              .timeout(const Duration(seconds: 3));
-        } catch (_) {
+              .timeout(const Duration(seconds: 5));
+          _eligibilityCache[id] = result[id]!;
+        } catch (e) {
+          debugPrint('[SK2] Elegibilidade falhou para $id: $e');
           result[id] = false;
+          _eligibilityCache[id] = false;
         }
       }),
     );
@@ -459,6 +473,8 @@ class StoreBillingController extends StateNotifier<StoreBillingState> {
       verifyDelayed: false,
       error: null,
     );
+    // Limpa cache de elegibilidade ao fechar paywall
+    _eligibilityCache.clear();
   }
 
   Future<void> _process(List<PurchaseDetails> purchases) async {

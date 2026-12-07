@@ -1,4 +1,5 @@
 import '../telemetry/app_telemetry.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -88,24 +89,35 @@ class FcmService {
 
       if (token != null) {
         debugPrint('[FCM] Registering token with callback... platform=$platform');
+        FirebaseCrashlytics.instance.log('[FCM] Token obtained on $platform: ${token.substring(0, 20)}...');
         await callback(token, platform);
         debugPrint('[FCM] ✅ Token registered successfully');
+        FirebaseCrashlytics.instance.log('[FCM] ✅ Token registered successfully on $platform');
       } else {
         debugPrint('[FCM] ❌ getToken() returned NULL on $platform');
+        FirebaseCrashlytics.instance.recordError(
+          StateError('FCM getToken returned NULL'),
+          StackTrace.current,
+          reason: 'fcm_${platform}_null_token',
+          information: ['Platform: $platform', 'This usually means APNs is not configured on iOS'],
+        );
       }
 
       _messaging.onTokenRefresh.listen((newToken) async {
         try {
           final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
           debugPrint('[FCM] Token refresh ($platform): ${newToken.substring(0, 20)}...');
+          FirebaseCrashlytics.instance.log('[FCM] Token refreshed on $platform: ${newToken.substring(0, 20)}...');
           await callback(newToken, platform);
           debugPrint('[FCM] ✅ Refresh token registered successfully');
         } catch (e) {
           debugPrint('[FCM] ❌ onTokenRefresh callback failed: $e');
+          FirebaseCrashlytics.instance.recordError(e, StackTrace.current, reason: 'fcm_refresh_callback_failed');
         }
       });
     } catch (e) {
       debugPrint('[FCM] ❌ registerToken failed: $e');
+      FirebaseCrashlytics.instance.recordError(e, StackTrace.current, reason: 'fcm_register_token_failed');
     }
   }
 
@@ -200,16 +212,22 @@ class FcmService {
   /// Mantém o aparelho inscrito só no tópico `plan_<plano>` atual (campanhas
   /// segmentadas direto pelo console do FCM). `null` (logout) remove todos.
   Future<void> setPlanTopic(String? plan) async {
+    final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
     for (final candidate in _planTopics) {
       try {
         if (candidate == plan) {
           await _messaging.subscribeToTopic('plan_$candidate');
+          debugPrint('[FCM] Subscribed to topic plan_$candidate');
         } else {
           await _messaging.unsubscribeFromTopic('plan_$candidate');
+          debugPrint('[FCM] Unsubscribed from topic plan_$candidate');
         }
       } catch (e) {
         // iOS sem APNs token ainda / sem rede: tenta de novo no próximo sync.
         debugPrint('[FCM] topic plan_$candidate failed: $e');
+        FirebaseCrashlytics.instance.log(
+          '[FCM] Topic subscription failed on $platform for plan_$candidate: $e',
+        );
       }
     }
   }
