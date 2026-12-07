@@ -15,10 +15,7 @@ bool _appCheckActive = false;
 /// o token impresso no log precisa ser cadastrado no console do Firebase para passar no
 /// modo enforce.
 Future<void> activateAppCheck() async {
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug,
-    appleProvider: kReleaseMode ? AppleProvider.appAttestWithDeviceCheckFallback : AppleProvider.debug,
-  );
+  await FirebaseAppCheck.instance.activate();
   await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
   _appCheckActive = true;
 }
