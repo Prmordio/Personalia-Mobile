@@ -14,22 +14,10 @@ import FirebaseCrashlytics
     // consiga exibir notificações locais com o app em primeiro plano (iOS 10+).
     if #available(iOS 10.0, *) {
       UNUserNotificationCenter.current().delegate = self
-      // Registra para APNs remotas (necessário para FCM no iOS)
-      DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-        UIApplication.shared.registerForRemoteNotifications()
-        Crashlytics.crashlytics().record(error: NSError(domain: "APNs", code: 0, userInfo: ["event": "ios_registered_for_remote_notifications"]))
-      }
+      // Registra para APNs remotas (necessário para o FCM emitir token no iOS).
+      UIApplication.shared.registerForRemoteNotifications()
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  override func application(
-    _ application: UIApplication,
-    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
-  ) {
-    let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-    Crashlytics.crashlytics().record(error: NSError(domain: "APNs", code: 1, userInfo: ["event": "apns_token_received", "token_prefix": String(token.prefix(20))]))
-    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
   }
 
   override func application(

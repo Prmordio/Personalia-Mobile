@@ -30,6 +30,10 @@ class FcmService {
   /// Callback injetado pelo widget raiz para navegar via GoRouter.
   void Function(String route)? onRoute;
 
+  /// Registro mais recente: o refresh do token sempre usa o callback atual.
+  Future<void> Function(String token, String platform)? _registerCallback;
+  bool _refreshSubscribed = false;
+
   Future<void> init() async {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
@@ -77,47 +81,71 @@ class FcmService {
     }
   }
 
+  /// iOS só emite o token do FCM depois que a Apple devolve o token do APNs, o que
+  /// leva alguns segundos num cold start. Sem esperar, `getToken()` volta nulo e o
+  /// aparelho nunca chega a ser registrado no backend.
+  Future<bool> _awaitApnsToken() async {
+    for (var attempt = 0; attempt < 10; attempt++) {
+      if (await _messaging.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    return false;
+  }
+
   /// Chama após login para registrar/atualizar o FCM token no backend.
   /// [callback] faz o POST para users-api.
   Future<void> registerToken(
     Future<void> Function(String token, String platform) callback,
   ) async {
+    final platform =
+        defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+    _registerCallback = callback;
     try {
-      final token = await _messaging.getToken();
-      final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
-      debugPrint('[FCM] getToken ($platform) returned: ${token != null ? "${token.substring(0, 20)}..." : "NULL"}');
+      if (platform == 'ios' && !await _awaitApnsToken()) {
+        FirebaseCrashlytics.instance.recordError(
+          StateError('APNs token unavailable'),
+          StackTrace.current,
+          reason: 'fcm_ios_apns_token_timeout',
+        );
+        return;
+      }
 
-      if (token != null) {
-        debugPrint('[FCM] Registering token with callback... platform=$platform');
-        FirebaseCrashlytics.instance.log('[FCM] Token obtained on $platform: ${token.substring(0, 20)}...');
-        await callback(token, platform);
-        debugPrint('[FCM] ✅ Token registered successfully');
-        FirebaseCrashlytics.instance.log('[FCM] ✅ Token registered successfully on $platform');
-      } else {
-        debugPrint('[FCM] ❌ getToken() returned NULL on $platform');
+      final token = await _messaging.getToken();
+      if (token == null) {
         FirebaseCrashlytics.instance.recordError(
           StateError('FCM getToken returned NULL'),
           StackTrace.current,
           reason: 'fcm_${platform}_null_token',
-          information: ['Platform: $platform', 'This usually means APNs is not configured on iOS'],
         );
+        return;
       }
+      await callback(token, platform);
 
-      _messaging.onTokenRefresh.listen((newToken) async {
-        try {
-          final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
-          debugPrint('[FCM] Token refresh ($platform): ${newToken.substring(0, 20)}...');
-          FirebaseCrashlytics.instance.log('[FCM] Token refreshed on $platform: ${newToken.substring(0, 20)}...');
-          await callback(newToken, platform);
-          debugPrint('[FCM] ✅ Refresh token registered successfully');
-        } catch (e) {
-          debugPrint('[FCM] ❌ onTokenRefresh callback failed: $e');
-          FirebaseCrashlytics.instance.recordError(e, StackTrace.current, reason: 'fcm_refresh_callback_failed');
-        }
-      });
-    } catch (e) {
-      debugPrint('[FCM] ❌ registerToken failed: $e');
-      FirebaseCrashlytics.instance.recordError(e, StackTrace.current, reason: 'fcm_register_token_failed');
+      // Uma assinatura só: registerToken roda de novo a cada mudança de auth.
+      if (!_refreshSubscribed) {
+        _refreshSubscribed = true;
+        _messaging.onTokenRefresh.listen(_onTokenRefresh);
+      }
+    } catch (error, stack) {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: 'fcm_register_token_failed',
+      );
+    }
+  }
+
+  Future<void> _onTokenRefresh(String token) async {
+    final platform =
+        defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+    try {
+      await _registerCallback?.call(token, platform);
+    } catch (error, stack) {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: 'fcm_refresh_callback_failed',
+      );
     }
   }
 

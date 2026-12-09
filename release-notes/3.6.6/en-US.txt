@@ -1,3 +1,2 @@
-- Firebase Collections enabled on iOS (Crashlytics, Analytics, Performance)
-- Removed informational logs from Crashlytics to reduce noise
-- App Check properly configured on both platforms
+- Fixed push notification registration on iOS
+- Push notifications now arrive on iPhone and iPad again
