@@ -109,6 +109,9 @@ class AppTelemetry {
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       _enabled,
     );
+    if (_enabled) {
+      FirebaseCrashlytics.instance.log('[Crashlytics] Enabled');
+    }
     await FirebasePerformance.instance.setPerformanceCollectionEnabled(
       _enabled,
     );
