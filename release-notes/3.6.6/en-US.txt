@@ -1,3 +1,3 @@
-- Firebase certificates registered for App Check
-- Crashlytics now works correctly in release builds
-- Improved support for app signature validation
+- Firebase Collections enabled on iOS (Crashlytics, Analytics, Performance)
+- Removed informational logs from Crashlytics to reduce noise
+- App Check properly configured on both platforms

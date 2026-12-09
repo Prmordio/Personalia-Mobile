@@ -7,13 +7,13 @@
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>FirebaseCrashlyticsCollectionEnabled</key>
-		<false/>
+		<true/>
 		<key>FirebaseInAppMessagingAutomaticDataCollectionEnabled</key>
-		<false/>
+		<true/>
 		<key>firebase_performance_collection_enabled</key>
-		<false/>
+		<true/>
 		<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
-		<false/>
+		<true/>
 		<key>FirebaseAutomaticScreenReportingEnabled</key>
 		<false/>
 		<key>GOOGLE_ANALYTICS_IDFA_COLLECTION_ENABLED</key>

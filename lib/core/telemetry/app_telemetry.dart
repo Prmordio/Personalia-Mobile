@@ -110,7 +110,6 @@ class AppTelemetry {
       _enabled,
     );
     if (_enabled) {
-      FirebaseCrashlytics.instance.log('[Crashlytics] Enabled');
       FirebaseCrashlytics.instance.recordError(
         Exception('[TEST] Crashlytics initialization test'),
         StackTrace.current,

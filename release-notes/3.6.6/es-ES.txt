@@ -1,3 +1,3 @@
-- Certificados Firebase registrados para App Check
-- Crashlytics ahora funciona correctamente en versiones de lanzamiento
-- Soporte mejorado para validación de firma de aplicación
+- Firebase Collections habilitadas en iOS (Crashlytics, Analytics, Performance)
+- Eliminados registros informativos de Crashlytics para reducir ruido
+- App Check configurado correctamente en ambas plataformas

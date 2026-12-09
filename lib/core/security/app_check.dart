@@ -23,7 +23,6 @@ Future<void> activateAppCheck() async {
     );
     await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
     _appCheckActive = true;
-    FirebaseCrashlytics.instance.log('[AppCheck] Successfully activated');
   } catch (error, stack) {
     FirebaseCrashlytics.instance.recordError(
       error,
