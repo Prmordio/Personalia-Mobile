@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 /// Header verificado pelo gateway (personalia-gateway/src/auth/guards/app-check.guard.ts).
@@ -15,12 +16,22 @@ bool _appCheckActive = false;
 /// o token impresso no log precisa ser cadastrado no console do Firebase para passar no
 /// modo enforce.
 Future<void> activateAppCheck() async {
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug,
-    appleProvider: kReleaseMode ? AppleProvider.appAttestWithDeviceCheckFallback : AppleProvider.debug,
-  );
-  await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
-  _appCheckActive = true;
+  try {
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug,
+      appleProvider: kReleaseMode ? AppleProvider.appAttestWithDeviceCheckFallback : AppleProvider.debug,
+    );
+    await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
+    _appCheckActive = true;
+    FirebaseCrashlytics.instance.log('[AppCheck] Successfully activated');
+  } catch (error, stack) {
+    FirebaseCrashlytics.instance.recordError(
+      error,
+      stack,
+      reason: 'app_check_activation_failed',
+    );
+    rethrow;
+  }
 }
 
 /// Fonte do token (abstração para testes).
