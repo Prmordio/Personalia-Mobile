@@ -184,6 +184,14 @@ jobs:
           cd ios
           pod install --repo-update
 
+      # Qual Firebase SDK nativo foi de fato instalado: o repo não versiona o lock.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-podfile-lock-${{ github.run_attempt }}
+          path: ios/Podfile.lock
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Generate Flutter release configuration
         env:
           PERSONALIA_API_URL: ${{ secrets.PERSONALIA_API_URL }}
