@@ -7,10 +7,16 @@ import FirebaseCrashlytics
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  /// Guardadas para republicar `didFinishLaunchingNotification` quando os plugins
+  /// finalmente subirem — ver `didInitializeImplicitFlutterEngine`.
+  private var savedLaunchOptions: [UIApplication.LaunchOptionsKey: Any]?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    savedLaunchOptions = launchOptions
+
     // Sobe o Firebase nativo antes de qualquer coisa: o Crashlytics precisa instalar
     // os handlers no launch, e o APNs devolve o device token para o FIRMessaging logo
     // em seguida. Sem isto só existia o Firebase do Dart, que sobe tarde demais — o
@@ -25,6 +31,25 @@ import FirebaseCrashlytics
       UIApplication.shared.registerForRemoteNotifications()
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Com o ciclo de vida de cena os plugins só são registrados quando a cena conecta,
+  /// depois de o UIKit já ter publicado `didFinishLaunchingNotification`. O
+  /// firebase_messaging observa exatamente essa notificação para concluir
+  /// `getInitialMessage` e instalar seu interceptor de APNs, então o observer nascia
+  /// surdo e a chamada ficava pendurada para sempre. Republicamos uma única vez,
+  /// agora que já existe quem escute.
+  private func replayDidFinishLaunchingNotification() {
+    var userInfo: [AnyHashable: Any] = [:]
+    for (key, value) in savedLaunchOptions ?? [:] {
+      userInfo[key.rawValue] = value
+    }
+    savedLaunchOptions = nil
+    NotificationCenter.default.post(
+      name: UIApplication.didFinishLaunchingNotification,
+      object: UIApplication.shared,
+      userInfo: userInfo
+    )
   }
 
   override func application(
@@ -43,6 +68,7 @@ import FirebaseCrashlytics
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    replayDidFinishLaunchingNotification()
     let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WorkoutLive")!
     let channel = FlutterMethodChannel(name: "personalia/workout_live", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { call, result in

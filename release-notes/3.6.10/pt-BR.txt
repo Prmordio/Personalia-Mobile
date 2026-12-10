@@ -1,0 +1,1 @@
+- Corrigida a abertura do app pelo toque em uma notificação com o app fechado

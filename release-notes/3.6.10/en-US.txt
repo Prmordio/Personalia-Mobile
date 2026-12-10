@@ -1,0 +1,1 @@
+- Fixed opening the app by tapping a notification while the app was closed

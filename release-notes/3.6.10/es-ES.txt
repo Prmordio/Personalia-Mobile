@@ -1,0 +1,1 @@
+- Corregida la apertura de la app al tocar una notificación con la app cerrada
