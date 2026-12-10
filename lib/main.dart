@@ -66,7 +66,6 @@ class _PersonaliaAppState extends ConsumerState<PersonaliaApp>
     with WidgetsBindingObserver {
   late final ValueNotifier<int> _billingAuth;
   final _startupCancelled = Completer<void>();
-  bool _notificationsReady = false;
   bool _firebaseReady = false;
   Timer? _workoutSyncTimer;
   String? _restoredWorkoutOwner;
@@ -202,19 +201,20 @@ class _PersonaliaAppState extends ConsumerState<PersonaliaApp>
   }
 
   Future<void> _initializeNotifications() async {
-    await FcmService.instance.init();
-    if (!mounted) return;
-    _notificationsReady = true;
-    final pending = FcmService.instance.pendingRoute;
-    if (pending != null) {
-      FcmService.instance.clearPendingRoute();
-      ref.read(_routerProvider).go(pending);
-    }
+    // Registrar o token depende só do Firebase, não dos canais e listeners locais:
+    // sai na frente para que uma etapa lenta de `init` não o impeça de acontecer.
     unawaited(
       FcmService.instance.registerToken(
         ref.read(deviceTokenApiProvider).register,
       ),
     );
+    await FcmService.instance.init();
+    if (!mounted) return;
+    final pending = FcmService.instance.pendingRoute;
+    if (pending != null) {
+      FcmService.instance.clearPendingRoute();
+      ref.read(_routerProvider).go(pending);
+    }
   }
 
   Future<void> _syncStoreBilling() async {
@@ -273,7 +273,9 @@ class _PersonaliaAppState extends ConsumerState<PersonaliaApp>
 
     // Registra (ou re-registra) o FCM token a cada mudança de estado de auth (login/logout)
     ref.listenManual(authRefreshProvider, (prev, next) {
-      if (_notificationsReady) {
+      // Basta o Firebase: exigir o `init` completo deixava o iOS sem re-registrar
+      // o token pelo resto da sessão sempre que uma etapa dele falhava.
+      if (_firebaseReady) {
         final api = ref.read(deviceTokenApiProvider);
         unawaited(FcmService.instance.registerToken(api.register));
       }

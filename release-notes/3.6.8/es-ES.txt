@@ -1,0 +1,2 @@
+- Corregido el registro de notificaciones push en iOS, que no se completaba al abrir la app
+- La inicialización de notificaciones ahora resiste fallos de servicios del sistema

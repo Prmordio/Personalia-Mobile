@@ -1,0 +1,2 @@
+- Fixed push notification registration on iOS, which never completed at app startup
+- Notification setup is now resilient to system service failures

@@ -23,16 +23,23 @@ Future<bool> runStartupTask(
     return true;
   } catch (error) {
     if (error is _StartupTaskCancelled) return false;
-    final reason = error is PlatformException
-        ? '${error.code} ${error.message ?? ''}'
-        : error.toString();
-    final detail = reason.replaceAll('\n', ' ').trim();
-    startupFailures.add(
-      '$name: ${detail.length > 240 ? '${detail.substring(0, 240)}…' : detail}',
-    );
-    debugPrint('[Startup] $name failed: $detail');
+    recordStartupFailure(name, error);
     return false;
   }
+}
+
+/// Guarda uma falha para o diagnóstico do menu. Etapas internas de um serviço
+/// (ex.: cada chamada nativa do FCM) reportam por aqui, porque uma etapa que
+/// trava sozinha não derruba a task inteira e passaria despercebida.
+void recordStartupFailure(String name, Object error) {
+  final reason = error is PlatformException
+      ? '${error.code} ${error.message ?? ''}'
+      : error.toString();
+  final detail = reason.replaceAll('\n', ' ').trim();
+  startupFailures.add(
+    '$name: ${detail.length > 240 ? '${detail.substring(0, 240)}…' : detail}',
+  );
+  debugPrint('[Startup] $name failed: $detail');
 }
 
 class _StartupTaskCancelled implements Exception {

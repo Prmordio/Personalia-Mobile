@@ -1,3 +1,4 @@
+import '../startup_task.dart';
 import '../telemetry/app_telemetry.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -34,38 +35,73 @@ class FcmService {
   Future<void> Function(String token, String platform)? _registerCallback;
   bool _refreshSubscribed = false;
 
+  /// Nenhuma etapa pode segurar a inicialização: no iOS `requestPermission` só
+  /// retorna quando a pessoa responde ao diálogo do sistema, e as demais chamadas
+  /// podem ficar penduradas esperando o APNs. Antes, uma única etapa travada
+  /// estourava a task de startup inteira e o token nunca chegava a ser registrado.
+  Future<T?> _stepValue<T>(String name, Future<T> Function() action) async {
+    try {
+      return await action().timeout(const Duration(seconds: 8));
+    } catch (error, stack) {
+      recordStartupFailure('fcm.$name', error);
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: 'fcm_init_$name',
+      );
+      return null;
+    }
+  }
+
+  Future<void> _step(String name, Future<void> Function() action) =>
+      _stepValue<bool>(name, () async {
+        await action();
+        return true;
+      });
+
   Future<void> init() async {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-    final settings = await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
+    // O resultado só serve para desistir cedo quando a pessoa negou: o token do
+    // APNs vem do `registerForRemoteNotifications` do AppDelegate e independe desta
+    // autorização, então seguir sem resposta é melhor que travar o startup.
+    final settings = await _stepValue(
+      'request_permission',
+      () => _messaging.requestPermission(alert: true, badge: true, sound: true),
     );
-    if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+    if (settings?.authorizationStatus == AuthorizationStatus.denied) return;
 
     // iOS: exibir notificação mesmo com o app em foreground
-    await _messaging.setForegroundNotificationPresentationOptions(
-      alert: true,
-      badge: true,
-      sound: true,
+    await _step(
+      'foreground_options',
+      () => _messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      ),
     );
 
     // Android: inicializar plugin local para foreground (iOS usa a config acima)
-    await _localPlugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(),
+    await _step(
+      'local_plugin',
+      () => _localPlugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: DarwinInitializationSettings(),
+        ),
+        onDidReceiveNotificationResponse: _onLocalNotificationTap,
       ),
-      onDidReceiveNotificationResponse: _onLocalNotificationTap,
     );
-    await _localPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(const AndroidNotificationChannel(
-          _kChannelId,
-          _kChannelName,
-          importance: Importance.high,
-        ));
+    await _step(
+      'android_channel',
+      () async => _localPlugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(const AndroidNotificationChannel(
+            _kChannelId,
+            _kChannelName,
+            importance: Importance.high,
+          )),
+    );
 
     // Foreground (Android não exibe notificação FCM automaticamente)
     FirebaseMessaging.onMessage.listen(_onForegroundMessage);
@@ -74,7 +110,10 @@ class FcmService {
     FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageRoute);
 
     // App encerrado: captura rota para processar depois que o router estiver pronto
-    final initial = await _messaging.getInitialMessage();
+    final initial = await _stepValue(
+      'initial_message',
+      _messaging.getInitialMessage,
+    );
     if (initial != null) {
       _trackOpened(initial.data['type'] as String?, coldStart: true);
       _pendingRoute = routeForType(initial.data['type'] as String?);
