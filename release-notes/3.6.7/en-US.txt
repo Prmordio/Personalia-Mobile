@@ -1,4 +1,2 @@
-- Updated Firebase Crashlytics and App Check to newer versions
-- Added explicit error validation in App Check with Crashlytics logging
-- Improved reliability of telemetry and error diagnostics
-- Removed heavy version validation from CI/CD pipeline
+- Startup service failure diagnostics, shown in the menu
+- Fixes to push notification registration on iOS

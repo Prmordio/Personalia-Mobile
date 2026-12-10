@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/providers.dart';
+import '../../../core/startup_task.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../account/state/account_deletion_service.dart';
@@ -92,6 +93,22 @@ class MenuScreen extends ConsumerWidget {
             },
           ),
           const _DeleteAccountTile(),
+          // Diagnóstico: só aparece quando algum serviço nativo falhou ao subir.
+          if (startupFailures.isNotEmpty) ...[
+            const Divider(),
+            for (final failure in startupFailures)
+              ListTile(
+                dense: true,
+                leading: Icon(
+                  Icons.warning_amber_outlined,
+                  color: scheme.error,
+                ),
+                title: SelectableText(
+                  failure,
+                  style: TextStyle(color: scheme.error, fontSize: 12),
+                ),
+              ),
+          ],
         ],
       ),
     );
