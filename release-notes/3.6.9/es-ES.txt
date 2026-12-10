@@ -1,0 +1,2 @@
+- Corregida la configuración de Firebase en iOS que impedía el registro para notificaciones push
+- Los informes de errores vuelven a enviarse en iOS

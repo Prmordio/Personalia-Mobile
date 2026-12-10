@@ -2,6 +2,7 @@ import Flutter
 import ActivityKit
 import UIKit
 import UserNotifications
+import FirebaseCore
 import FirebaseCrashlytics
 
 @main
@@ -10,6 +11,12 @@ import FirebaseCrashlytics
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Sobe o Firebase nativo antes de qualquer coisa: o Crashlytics precisa instalar
+    // os handlers no launch, e o APNs devolve o device token para o FIRMessaging logo
+    // em seguida. Sem isto só existia o Firebase do Dart, que sobe tarde demais — o
+    // token do APNs se perdia e o Crashlytics nunca abria sessão no iOS.
+    FirebaseApp.configure()
+
     // Registra o delegate ANTES do super para que flutter_local_notifications
     // consiga exibir notificações locais com o app em primeiro plano (iOS 10+).
     if #available(iOS 10.0, *) {

@@ -1,0 +1,2 @@
+- Fixed Firebase configuration on iOS that prevented push notification registration
+- Error reporting works again on iOS
