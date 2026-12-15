@@ -33,11 +33,20 @@ void main() {
 
   test('parseMinUserAge falls back to 16 for empty or out-of-range values', () {
     expect(parseMinUserAge('16'), 16);
-    expect(parseMinUserAge(' 13 '), 13);
+    expect(parseMinUserAge(' 18 '), 18);
+    expect(parseMinUserAge('21'), 21);
     expect(parseMinUserAge(''), defaultMinUserAge);
     expect(parseMinUserAge('abc'), defaultMinUserAge);
     expect(parseMinUserAge('5'), defaultMinUserAge);
-    expect(parseMinUserAge('40'), defaultMinUserAge);
+    expect(parseMinUserAge('13'), defaultMinUserAge);
+    expect(parseMinUserAge('15'), defaultMinUserAge);
+    expect(parseMinUserAge('22'), defaultMinUserAge);
+  });
+
+  test('parseMinUserAge never allows a minimum below 16', () {
+    for (final raw in ['0', '1', '12', '13', '14', '15']) {
+      expect(parseMinUserAge(raw), greaterThanOrEqualTo(minUserAgeFloor), reason: raw);
+    }
   });
 
   test('parseBrDate rejects malformed and nonexistent dates', () {

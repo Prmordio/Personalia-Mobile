@@ -9,11 +9,21 @@ const defaultMinUserAge = 16;
 /// Maioridade usada para o checkbox dos responsáveis e para os sinais de anúncio.
 const adultAge = 18;
 
-/// Lê `min_user_age` do Remote Config. Valor vazio, inválido ou fora de `[13, 21]` cai no
-/// padrão: um erro de configuração não pode liberar menores de 13 nem travar adultos.
+/// Piso de idade mínima: 16 em todos os países (ADR 0002). Na UE, 13 a 15 anos exigem
+/// consentimento parental verificável para dado de saúde (GDPR Art. 8 e 9).
+const minUserAgeFloor = 16;
+
+/// Teto de `min_user_age`. Valores acima disso não fazem sentido para o produto.
+const minUserAgeCeiling = 21;
+
+/// Lê `min_user_age` do Remote Config. Valor vazio, inválido ou fora de
+/// `[minUserAgeFloor, minUserAgeCeiling]` cai no padrão de 16. Nunca permite menor de 16,
+/// mesmo que o Remote Config peça: o servidor aplica a mesma faixa.
 int parseMinUserAge(String raw) {
   final value = int.tryParse(raw.trim());
-  if (value == null || value < 13 || value > 21) return defaultMinUserAge;
+  if (value == null || value < minUserAgeFloor || value > minUserAgeCeiling) {
+    return defaultMinUserAge;
+  }
   return value;
 }
 

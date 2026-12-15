@@ -142,4 +142,4 @@ treino em andamento. Campanhas são criadas no console.
 Chaves do Remote Config (kill switches `assistant_enabled` e
 `execution_analysis_enabled`, faixa `maintenance_message`, lista
 `internal_tester_email_hashes`, idade mínima `min_user_age`): ver
-[docs/firebase-rotina-e-melhorias.md](../../docs/firebase-rotina-e-melhorias.md) §3.
+[docs/runbooks/firebase-rotina-e-melhorias.md](../../docs/runbooks/firebase-rotina-e-melhorias.md) §3.
