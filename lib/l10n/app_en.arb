@@ -37,6 +37,7 @@
   "signupLinkPhoneHint": "Your WhatsApp phone number, with area code",
   "signupLinkPhoneHelp": "We'll confirm by SMS that the number is yours.",
   "errSignupPhoneRequired": "Enter your WhatsApp phone number to continue.",
+  "errSignupPhoneUnavailable": "Linking your WhatsApp account needs an SMS code, which is unavailable right now. Try again later.",
   "loginSyncDesc": "Enter the phone number of your PersonalIA WhatsApp account to receive an access code.",
   "loginHowToReceive": "How do you want to receive the code?",
   "loginReceiveVia": "Receive via {channel}",

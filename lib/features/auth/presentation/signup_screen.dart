@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/widgets/password_text_field.dart';
 import '../state/signup_controller.dart';
 
@@ -39,6 +40,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final l = context.l10n;
     final state = ref.watch(signupControllerProvider);
     final controller = ref.read(signupControllerProvider.notifier);
+    // Kill switch do SMS: desligado, o telefone não é pedido (a conta do WhatsApp não é criada).
+    final phoneOtpOn = ref.watch(featureFlagsProvider).phoneOtpEnabled;
 
     final (description, buttonLabel, onSubmit) = switch (state.step) {
       SignupStep.email => (
@@ -128,18 +131,20 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       hintText: l.appAccessRepeatPasswordHint,
                       autofillHints: const [AutofillHints.newPassword],
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\s-]'))],
-                      decoration: InputDecoration(
-                        hintText: state.linkAccount ? l.signupLinkPhoneHint : l.signupPhoneOptionalHint,
-                        helperText: state.linkAccount ? l.signupLinkPhoneHelp : l.signupPhoneOptionalHelp,
-                        helperMaxLines: 2,
+                    if (phoneOtpOn) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\s-]'))],
+                        decoration: InputDecoration(
+                          hintText: state.linkAccount ? l.signupLinkPhoneHint : l.signupPhoneOptionalHint,
+                          helperText: state.linkAccount ? l.signupLinkPhoneHelp : l.signupPhoneOptionalHelp,
+                          helperMaxLines: 2,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                   SignupStep.phoneCode => [
                     TextField(

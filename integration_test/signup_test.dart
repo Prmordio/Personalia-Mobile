@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:personalia_app/features/onboarding/presentation/onboarding_screen.dart';
+
 import 'support/app_driver.dart';
 import 'support/backend.dart';
 import 'support/e2e_env.dart';
 import 'support/mailbox.dart';
 
-/// Cadastro por email no app real, contra o backend local: código do email e do SMS lidos no
-/// Mailpit (notifier com SMS_TRANSPORT=mailbox).
+/// Cadastro por email no app real, contra o backend local: código do email lido no Mailpit.
+///
+/// O telefone no cadastro fica atrás da flag remota `phone_otp_enabled` (opt-in, desligada por
+/// padrão). Com a flag desligada, o campo de telefone não aparece e os testes de SMS são pulados.
+/// Para rodá-los, ligue a flag no Remote Config do ambiente e passe `--dart-define=E2E_PHONE_OTP=true`
+/// (e SMS_TRANSPORT=mailbox no notifier).
+const phoneSignupEnabled = bool.fromEnvironment('E2E_PHONE_OTP');
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final mailbox = Mailbox();
@@ -33,15 +40,34 @@ void main() {
     await driver.waitFor(driver.fieldWithHint(l.appAccessRepeatPasswordHint));
   }
 
-  Future<void> fillPassword(AppDriver driver, String value, {String? confirmation, String phone = ''}) async {
+  /// Passo da senha: senha + confirmação. Com a flag de telefone desligada, não há campo de telefone.
+  Future<void> fillPassword(
+    AppDriver driver,
+    String value, {
+    String? confirmation,
+    String? phone,
+  }) async {
     final l = driver.l10n;
-    await driver.enterText(driver.fieldWithHint(l.onboardingPasswordHint), value);
-    await driver.enterText(driver.fieldWithHint(l.appAccessRepeatPasswordHint), confirmation ?? value);
-    await driver.enterText(driver.fieldWithHint(l.signupPhoneOptionalHint), phone);
+    await driver.enterText(
+      driver.fieldWithHint(l.onboardingPasswordHint),
+      value,
+    );
+    await driver.enterText(
+      driver.fieldWithHint(l.appAccessRepeatPasswordHint),
+      confirmation ?? value,
+    );
+    if (phone != null) {
+      await driver.enterText(
+        driver.fieldWithHint(l.signupPhoneOptionalHint),
+        phone,
+      );
+    }
     await driver.tapText(l.signupCreateAccount);
   }
 
-  testWidgets('1. cadastro — caminho feliz (sem telefone) leva ao onboarding', (tester) async {
+  testWidgets('1. cadastro — caminho feliz (sem telefone) leva ao onboarding', (
+    tester,
+  ) async {
     final driver = AppDriver(tester);
     final email = E2eEnv.uniqueEmail('signup');
 
@@ -90,14 +116,29 @@ void main() {
     await driver.expectText(l.errAuthPasswordTooShort);
     await fillPassword(driver, password, confirmation: 'outra-senha-123');
     await driver.expectText(l.errPasswordMismatch);
-    await fillPassword(driver, password, phone: '1234');
-    await driver.expectText(l.errSignupPhoneInvalid);
+
+    // Flag de telefone desligada: o campo de telefone não aparece no passo da senha.
+    if (!phoneSignupEnabled) {
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.decoration?.hintText == l.signupPhoneOptionalHint,
+        ),
+        findsNothing,
+      );
+    } else {
+      await fillPassword(driver, password, phone: '1234');
+      await driver.expectText(l.errSignupPhoneInvalid);
+    }
 
     // Nada disso criou conta.
     await expectLater(backend.login(email, password), throwsA(anything));
   });
 
-  testWidgets('1.2 cadastro com telefone — código chega por email e por SMS', (tester) async {
+  testWidgets('1.2 cadastro com telefone — código chega por email e por SMS', (
+    tester,
+  ) async {
     final driver = AppDriver(tester);
     final email = E2eEnv.uniqueEmail('signup-sms');
     final phone = E2eEnv.uniquePhone();
@@ -116,7 +157,11 @@ void main() {
     );
     await driver.waitFor(smsCodeField);
     final smsCode = await mailbox.waitForCode(smsBox);
-    expect(await mailbox.messagesTo(smsBox), hasLength(1), reason: 'um SMS com o código do telefone');
+    expect(
+      await mailbox.messagesTo(smsBox),
+      hasLength(1),
+      reason: 'um SMS com o código do telefone',
+    );
 
     // Antes de confirmar o SMS a conta ainda não existe.
     await expectLater(backend.login(email, password), throwsA(anything));
@@ -126,5 +171,5 @@ void main() {
 
     await driver.waitFor(find.byType(OnboardingScreen));
     expect(await backend.login(email, password), isNotEmpty);
-  });
+  }, skip: !phoneSignupEnabled);
 }

@@ -44,6 +44,7 @@
   "signupLinkPhoneHint": "Telefone do seu WhatsApp, com DDD",
   "signupLinkPhoneHelp": "Vamos confirmar por SMS que o número é seu.",
   "errSignupPhoneRequired": "Informe o telefone do seu WhatsApp para continuar.",
+  "errSignupPhoneUnavailable": "Vincular sua conta do WhatsApp precisa de código por SMS, que está indisponível agora. Tente novamente mais tarde.",
   "loginSyncDesc": "Digite o telefone da sua conta PersonalIA no WhatsApp pra receber um código de acesso.",
   "loginHowToReceive": "Como você quer receber o código?",
   "loginReceiveVia": "Receber por {channel}",

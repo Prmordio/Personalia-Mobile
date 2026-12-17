@@ -1,0 +1,1 @@
+- Sign-up without a phone field while SMS confirmation is turned off

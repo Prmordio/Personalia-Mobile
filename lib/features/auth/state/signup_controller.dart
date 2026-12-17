@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/token_storage.dart';
 import '../../../core/providers.dart';
+import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/telemetry/app_telemetry.dart';
 import '../data/auth_api.dart';
 import 'auth_controller.dart' show authApiProvider;
@@ -72,7 +73,16 @@ class SignupState {
 }
 
 class SignupController extends StateNotifier<SignupState> {
-  SignupController(this._authApi, this._tokenStorage, this._refresh) : super(const SignupState());
+  SignupController(
+    this._authApi,
+    this._tokenStorage,
+    this._refresh, {
+    required bool Function() phoneOtpEnabled,
+  })  : _phoneOtpEnabled = phoneOtpEnabled,
+        super(const SignupState());
+
+  /// Lido no envio (não no build), para pegar a flag atual do Remote Config.
+  final bool Function() _phoneOtpEnabled;
 
   final AuthApi _authApi;
   final TokenStorage _tokenStorage;
@@ -148,6 +158,19 @@ class SignupController extends StateNotifier<SignupState> {
       state = state.copyWith(error: 'errPasswordMismatch');
       return;
     }
+    _password = password;
+    if (!_phoneOtpEnabled()) {
+      // Telefone desligado: o campo nem aparece, então o número digitado é ignorado (nada inválido
+      // é salvo). Sem telefone não há como vincular a conta do WhatsApp, então ela não é criada
+      // (senão virava conta vazia no lugar do histórico).
+      if (state.linkAccount) {
+        state = state.copyWith(error: 'errSignupPhoneUnavailable');
+        return;
+      }
+      state = state.copyWith(loading: true);
+      await _complete();
+      return;
+    }
     final digits = phone.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty && state.linkAccount) {
       state = state.copyWith(error: 'errSignupPhoneRequired');
@@ -157,7 +180,6 @@ class SignupController extends StateNotifier<SignupState> {
       state = state.copyWith(error: 'errSignupPhoneInvalid');
       return;
     }
-    _password = password;
     if (digits.isEmpty) {
       state = state.copyWith(loading: true);
       await _complete();
@@ -248,5 +270,6 @@ final signupControllerProvider = StateNotifierProvider.autoDispose<SignupControl
     ref.watch(authApiProvider),
     ref.watch(tokenStorageProvider),
     ref.watch(authRefreshProvider),
+    phoneOtpEnabled: () => ref.read(featureFlagsProvider).phoneOtpEnabled,
   );
 });

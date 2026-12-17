@@ -322,6 +322,12 @@ abstract class AppLocalizations {
   /// **'Informe o telefone do seu WhatsApp para continuar.'**
   String get errSignupPhoneRequired;
 
+  /// No description provided for @errSignupPhoneUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vincular sua conta do WhatsApp precisa de código por SMS, que está indisponível agora. Tente novamente mais tarde.'**
+  String get errSignupPhoneUnavailable;
+
   /// No description provided for @loginSyncDesc.
   ///
   /// In pt, this message translates to:

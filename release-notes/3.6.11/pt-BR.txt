@@ -1,0 +1,1 @@
+- Cadastro sem campo de telefone enquanto a confirmação por SMS estiver desativada

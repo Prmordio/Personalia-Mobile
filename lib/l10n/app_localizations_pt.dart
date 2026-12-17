@@ -135,6 +135,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Informe o telefone do seu WhatsApp para continuar.';
 
   @override
+  String get errSignupPhoneUnavailable =>
+      'Vincular sua conta do WhatsApp precisa de código por SMS, que está indisponível agora. Tente novamente mais tarde.';
+
+  @override
   String get loginSyncDesc =>
       'Digite o telefone da sua conta PersonalIA no WhatsApp pra receber um código de acesso.';
 

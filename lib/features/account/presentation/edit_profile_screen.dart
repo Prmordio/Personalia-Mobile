@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/remote_config/feature_flags.dart';
 import '../../home/data/app_api.dart';
 import '../../../core/telemetry/user_telemetry_sync.dart';
 import '../../onboarding/data/onboarding_api.dart';
@@ -281,7 +282,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               decoration: const InputDecoration(hintText: '000.000.000-00'),
             ),
           ),
-        if ((widget.profile.phone ?? '').isNotEmpty)
+        if (ref.watch(featureFlagsProvider).phoneOtpEnabled && (widget.profile.phone ?? '').isNotEmpty)
           _Field(
             label: l.profileFieldPhone,
             child: TextFormField(

@@ -50,6 +50,7 @@ extension AppLocalizationsX on BuildContext {
       'errAppAccessEmail' => l.errAppAccessEmail,
       'errSignupPhoneInvalid' => l.errSignupPhoneInvalid,
       'errSignupPhoneRequired' => l.errSignupPhoneRequired,
+      'errSignupPhoneUnavailable' => l.errSignupPhoneUnavailable,
       'appAccessInfoCodeRequested' => l.appAccessInfoCodeRequested,
       'appAccessInfoEmailConfirmed' => l.appAccessInfoEmailConfirmed,
       // Biometric

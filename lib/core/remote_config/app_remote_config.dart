@@ -38,6 +38,10 @@ abstract final class RemoteConfigKeys {
   /// ligado; `false` explícito volta ao comportamento de antes da feature.
   static const loadProgressionEnabled = 'load_progression_enabled';
 
+  /// Liga o telefone (campo + SMS de confirmação) no cadastro e no perfil. Opt-in: só `true`
+  /// liga; sem a chave publicada, fica desligado e nenhum telefone é pedido ou exibido.
+  static const phoneOtpEnabled = 'phone_otp_enabled';
+
   static const defaults = <String, Object>{
     unlimitedAccessEmailHashes: '',
     minAppVersion: '',
@@ -48,6 +52,7 @@ abstract final class RemoteConfigKeys {
     internalTesterEmailHashes: '',
     minUserAge: 16,
     loadProgressionEnabled: true,
+    phoneOtpEnabled: false,
   };
 }
 

@@ -37,6 +37,7 @@
   "signupLinkPhoneHint": "Teléfono de tu WhatsApp, con código de área",
   "signupLinkPhoneHelp": "Confirmaremos por SMS que el número es tuyo.",
   "errSignupPhoneRequired": "Ingresa el teléfono de tu WhatsApp para continuar.",
+  "errSignupPhoneUnavailable": "Vincular tu cuenta de WhatsApp necesita un código por SMS, que no está disponible ahora. Inténtalo más tarde.",
   "loginSyncDesc": "Ingresa el teléfono de tu cuenta PersonalIA en WhatsApp para recibir un código de acceso.",
   "loginHowToReceive": "¿Cómo quieres recibir el código?",
   "loginReceiveVia": "Recibir por {channel}",

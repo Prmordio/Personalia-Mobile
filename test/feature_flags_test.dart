@@ -35,6 +35,20 @@ void main() {
     expect(off.executionAnalysisEnabled, false);
   });
 
+  test('phone flag is opt-in: only an explicit true turns it on', () {
+    bool phoneOtpWith(String? raw) {
+      final values = raw == null ? <String, String>{} : {RemoteConfigKeys.phoneOtpEnabled: raw};
+      return FeatureFlags.from(_Config(values)).phoneOtpEnabled;
+    }
+
+    expect(phoneOtpWith(null), false);
+    expect(phoneOtpWith(''), false);
+    expect(phoneOtpWith('garbage'), false);
+    expect(phoneOtpWith('false'), false);
+    expect(phoneOtpWith(' TRUE '), true);
+    expect(RemoteConfigKeys.defaults[RemoteConfigKeys.phoneOtpEnabled], false);
+  });
+
   test('maintenance message accepts plain text or per-language JSON', () {
     expect(maintenanceText('', 'pt'), isNull);
     expect(maintenanceText(' Instável ', 'en'), 'Instável');

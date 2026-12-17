@@ -77,7 +77,7 @@ void main() {
     api = _FakeAuthApi();
     storage = _FakeTokenStorage();
     refresh = ValueNotifier(0);
-    controller = SignupController(api, storage, refresh);
+    controller = SignupController(api, storage, refresh, phoneOtpEnabled: () => true);
   });
 
   Future<void> reachPasswordStep() async {
@@ -299,6 +299,45 @@ void main() {
       expect(controller.state.error, 'Confirme o telefone dela para continuar.');
       expect(controller.state.loading, isFalse);
       expect(storage.saved, isNull);
+    });
+  });
+
+  group('with phone disabled by remote flag', () {
+    var phoneOn = false;
+    setUp(() {
+      phoneOn = false;
+      controller = SignupController(api, storage, refresh, phoneOtpEnabled: () => phoneOn);
+    });
+
+    test('should_ignore_typed_phone_and_create_account_without_sms', () async {
+      await reachPasswordStep();
+
+      await controller.createAccount(password: 'senha-forte', confirmation: 'senha-forte', phone: '1234');
+
+      expect(api.calls.where((c) => c.startsWith('phone-')), isEmpty);
+      expect(api.calls.last, 'complete:session-1:senha-forte');
+      expect(storage.saved, 'jwt-token');
+    });
+
+    test('should_not_create_whatsapp_linked_account_without_sms', () async {
+      api.linkAccount = true;
+      await reachPasswordStep();
+
+      await controller.createAccount(password: 'senha-forte', confirmation: 'senha-forte');
+
+      expect(controller.state.error, 'errSignupPhoneUnavailable');
+      expect(api.calls.where((c) => c.startsWith('complete')), isEmpty);
+      expect(storage.saved, isNull);
+    });
+
+    test('should_send_sms_again_once_the_flag_is_back_on', () async {
+      phoneOn = true;
+      await reachPasswordStep();
+
+      await controller.createAccount(password: 'senha-forte', confirmation: 'senha-forte', phone: '11987654321');
+
+      expect(api.calls.last, 'phone-start:session-1:11987654321');
+      expect(controller.state.step, SignupStep.phoneCode);
     });
   });
 }
