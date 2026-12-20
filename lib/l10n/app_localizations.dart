@@ -4113,6 +4113,180 @@ abstract class AppLocalizations {
   /// **'Conta'**
   String get menuSectionAccount;
 
+  /// No description provided for @menuReplayTour.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver tutorial de novo'**
+  String get menuReplayTour;
+
+  /// No description provided for @tourNextButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get tourNextButton;
+
+  /// No description provided for @tourDoneButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get tourDoneButton;
+
+  /// No description provided for @tourSkipButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular'**
+  String get tourSkipButton;
+
+  /// No description provided for @tourStepCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{current} de {total}'**
+  String tourStepCounter(int current, int total);
+
+  /// No description provided for @tourHomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início'**
+  String get tourHomeTitle;
+
+  /// No description provided for @tourHomeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu treino do dia e o progresso da semana ficam aqui.'**
+  String get tourHomeBody;
+
+  /// No description provided for @tourReportsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios'**
+  String get tourReportsTitle;
+
+  /// No description provided for @tourReportsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acompanhe sua evolução: frequência, cargas, volume e medidas do corpo.'**
+  String get tourReportsBody;
+
+  /// No description provided for @tourMenuTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menu'**
+  String get tourMenuTitle;
+
+  /// No description provided for @tourMenuBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico, preferências, perfil, assinatura, aparência e idioma ficam aqui.'**
+  String get tourMenuBody;
+
+  /// No description provided for @tourAssistantTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente'**
+  String get tourAssistantTitle;
+
+  /// No description provided for @tourAssistantBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tire dúvidas sobre exercícios e aparelhos quando quiser. Também dá para enviar a foto de uma máquina.'**
+  String get tourAssistantBody;
+
+  /// No description provided for @menuReplayWorkoutTour.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tutorial do treino'**
+  String get menuReplayWorkoutTour;
+
+  /// No description provided for @tourHelpTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver tutorial'**
+  String get tourHelpTooltip;
+
+  /// No description provided for @workoutTourExecuteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Executar o exercício'**
+  String get workoutTourExecuteTitle;
+
+  /// No description provided for @workoutTourExecuteBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no exercício para abrir a execução: séries, timer e peso.'**
+  String get workoutTourExecuteBody;
+
+  /// No description provided for @workoutTourSwapTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar o exercício'**
+  String get workoutTourSwapTitle;
+
+  /// No description provided for @workoutTourSwapBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem o aparelho ou prefere outro? Troque por uma alternativa.'**
+  String get workoutTourSwapBody;
+
+  /// No description provided for @executionTourSetsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Séries'**
+  String get executionTourSetsTitle;
+
+  /// No description provided for @executionTourSetsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada série aparece aqui. Marque cada uma quando terminar.'**
+  String get executionTourSetsBody;
+
+  /// No description provided for @executionTourTimerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Timer de descanso'**
+  String get executionTourTimerTitle;
+
+  /// No description provided for @executionTourTimerBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para iniciar ou pausar o descanso entre as séries.'**
+  String get executionTourTimerBody;
+
+  /// No description provided for @executionTourWeightTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peso usado'**
+  String get executionTourWeightTitle;
+
+  /// No description provided for @executionTourWeightBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite a carga desta série. Ela aparece como referência no próximo treino.'**
+  String get executionTourWeightBody;
+
+  /// No description provided for @menuReplayExecutionTour.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tutorial da execução'**
+  String get menuReplayExecutionTour;
+
+  /// No description provided for @tutorialExecutionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tutorial da execução'**
+  String get tutorialExecutionTitle;
+
+  /// No description provided for @tutorialExecutionNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este é um exemplo para aprender a usar a tela. Nada é salvo.'**
+  String get tutorialExecutionNotice;
+
+  /// No description provided for @tutorialSampleExercise.
+  ///
+  /// In pt, this message translates to:
+  /// **'Supino reto (exemplo)'**
+  String get tutorialSampleExercise;
+
   /// No description provided for @menuSectionApp.
   ///
   /// In pt, this message translates to:

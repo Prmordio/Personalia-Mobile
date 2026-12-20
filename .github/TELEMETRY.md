@@ -33,6 +33,88 @@ calcula no aparelho os booleanos `is_minor` e `allow_personalized_ads`.
 Rotas são limitadas a nomes conhecidos, sem queries ou IDs.
 O identificador de publicidade está desabilitado.
 
+## Tour e navegação (3.6.13+66)
+
+| Evento | Parâmetros | Quando dispara | O que não comprova |
+|---|---|---|---|
+| `feature_tour_started` | `source` (`auto` ou `menu`), `steps` (nº de balões) | O tour abriu com pelo menos um balão visível | Que a pessoa leu algum balão |
+| `feature_tour_completed` | `source`, `last_step`, `steps` | Tocou em "Concluir" no último balão | — |
+| `feature_tour_skipped` | `source`, `last_step`, `steps` | Tocou em "Pular"; `last_step` é o balão em que parou | — |
+| `overlay_opened` | `kind` (`sheet`, `dialog`, `other`), `parent_screen` (rota de origem) | Bottom sheet, dialog ou outra rota modal foi aberta | Telas de página: essas o `screen_view` já mede |
+| `nav_tab_tapped` | `tab` (`home`, `reports`, `menu`), `blocked` (`true`/`false`) | Toque na barra inferior | Que a navegação aconteceu: com `blocked=true` ela não acontece |
+| `assistant_opened` | `source` (`fab`) | Toque no botão do assistente | — |
+
+Os eventos `feature_tour_*` também trazem `tour`, que identifica o tour: `shell`
+(Início), `workout_list` (lista do treino do dia) ou `workout_execution` (tela de
+execução). `source` é `auto` (primeira vez), `help` (ícone de ajuda) ou `menu`
+(item do Menu). `last_step` usa o nome do passo: `home`, `reports`, `menu`,
+`assistant`, `execute`, `swap`, `sets`, `timer` ou `weight`.
+
+O tutorial da execução roda na tela de exemplo (`/workout/tutorial/execution`), com
+um exercício fictício e sem dados reais. Por isso os eventos com `tour=workout_execution`
+vêm dessa tela, e não da execução real. Ao abrir um exercício de força pela primeira
+vez, a tela de exemplo abre antes, com `source=auto`.
+
+Valores de `last_step` e `tab` usam o nome de Analytics de cada alvo (`home`, `reports`,
+`menu`, `assistant`). `blocked` chega como string `'true'`/`'false'`, porque o
+`sanitizeParams` converte booleanos.
+
+Os balões do tour são: Início sempre; Relatórios, Menu e Assistente só para
+assinantes (e o Assistente só com a flag `assistant_enabled` ligada). Quem não
+assina vê apenas o balão da Início, porque as outras abas estão bloqueadas para
+essa pessoa.
+
+### Dimensões personalizadas no GA
+
+Os parâmetros só aparecem em relatórios do GA depois de cadastrados como dimensão
+personalizada: **Admin → Definições personalizadas → Criar dimensão personalizada**,
+escopo **Evento**, e o nome do parâmetro exatamente como está aqui:
+
+| Nome de exibição sugerido | Parâmetro |
+|---|---|
+| Tutorial | `tour` |
+| Origem do tour | `source` |
+| Último balão do tour | `last_step` |
+| Balões do tour | `steps` |
+| Tipo de overlay | `kind` |
+| Tela de origem do overlay | `parent_screen` |
+| Aba tocada | `tab` |
+| Aba bloqueada | `blocked` |
+| Etapa da falha de compra | `stage` |
+| Código da falha de compra | `code` |
+
+`stage` e `code` já são enviados por `purchase_failed`, mas nunca foram cadastrados.
+Cadastrar agora não traz o histórico anterior: dados enviados antes da criação
+normalmente não ficam disponíveis para a dimensão. Para histórico, use o export do
+BigQuery.
+
+O limite padrão de dimensões personalizadas de evento por propriedade é de 50.
+Confira o uso no painel antes de cadastrar mais.
+
+### Relatórios que esses eventos permitem montar
+
+- **Funil do tour:** `feature_tour_started` → `feature_tour_completed`, com a
+  dimensão `source` na quebra. Mostra quantos terminam versus pulam.
+- **Interesse em assinar:** `nav_tab_tapped` com `blocked=true`, por aba. Quem
+  toca em uma aba bloqueada demonstrou interesse, e isso é um sinal para a
+  campanha de conversão.
+- **Overlays por tela:** `overlay_opened` por `kind` e `parent_screen`. Revela quais
+  telas abrem sheets e dialogs com frequência, por exemplo o vídeo de exercício.
+- **Funil de ativação:** em Explorar → Exploração de funil, na ordem `first_open`,
+  `sign_up`, `onboarding_completed`, `paywall_viewed`, `purchase_started`,
+  `purchase_completed`.
+
+### Validação antes de confiar nos números
+
+1. Gere um build de release com `--dart-define=TELEMETRY_ENABLED=true` e instale
+   em um aparelho em modo de depuração do Analytics (DebugView).
+2. Dispare: tour completo, tour com "Pular", uma bottom sheet, um toque em aba
+   bloqueada e um toque em aba liberada.
+3. Confirme no DebugView que cada evento chega com os parâmetros da tabela.
+
+Como a conta de teste do time está no mesmo projeto, as ações de teste aparecem
+nos relatórios. Isso é esperado, e não há filtro específico para ele.
+
 ## Identidade e segmentos
 
 `UserTelemetrySync` ([user_telemetry_sync.dart](../lib/core/telemetry/user_telemetry_sync.dart))

@@ -3,6 +3,7 @@ import '../state/workout_session_cache.dart';
 import '../state/workout_live_labels.dart';
 import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/telemetry/app_telemetry.dart';
+import '../../feature_tour/state/feature_tour_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +58,19 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
   late final TextEditingController _observationController;
   bool _finishing = false;
   bool _suggestionShown = false;
+  bool _tutorialOpened = false;
+
+  /// Primeira vez num exercício de força: abre o tutorial com a tela de exemplo antes do
+  /// exercício real. Ao fechar, a tela de exemplo volta para cá.
+  void _openTutorialOnce() {
+    if (_tutorialOpened) return;
+    _tutorialOpened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.push('/workout/tutorial/execution?source=auto&return=1');
+      }
+    });
+  }
 
   (String, int, int) get _key {
     final exercise = widget.args.exercise;
@@ -283,8 +297,24 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
       });
     }
 
+    final tourStore = ref.watch(featureTourStoreProvider).asData?.value;
+    if (!_recordOnly &&
+        tourStore != null &&
+        !tourStore.seen(workoutExecutionTourId)) {
+      _openTutorialOnce();
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(exercise.nome)),
+      appBar: AppBar(
+        title: Text(exercise.nome),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.tourHelpTooltip,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () =>
+                context.push('/workout/tutorial/execution?source=help'),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

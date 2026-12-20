@@ -1,0 +1,3 @@
+- Starter tour: shows what each tab does and how to use the assistant on first launch. You can replay it in Menu › Replay app tour.
+- Workout tutorial: explains how to start an exercise, swap it, use the sets and timer, and enter the weight. It opens the first time and from the help icon.
+- Execution tutorial with an example: an example screen shows how to use the sets, timer and weight without changing your data. It opens before your first strength exercise and also in Menu › Execution tutorial.

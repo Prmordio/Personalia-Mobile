@@ -1,0 +1,3 @@
+- Tutorial inicial: muestra qué hace cada pestaña y cómo usar el asistente en el primer inicio. Puedes verlo de nuevo en Menú › Ver tutorial de nuevo.
+- Tutorial del entrenamiento: explica cómo iniciar el ejercicio, cambiarlo, usar las series y el temporizador, e ingresar el peso. Aparece la primera vez y con el ícono de ayuda.
+- Tutorial de la ejecución con ejemplo: una pantalla de ejemplo muestra cómo usar las series, el temporizador y el peso sin cambiar tus datos. Aparece antes de tu primer ejercicio de fuerza y también en Menú › Tutorial de la ejecución.

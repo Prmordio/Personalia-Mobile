@@ -14,6 +14,7 @@ import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../account/state/account_deletion_service.dart';
 import '../../auth/state/biometric_login_service.dart';
+import '../../feature_tour/state/feature_tour_store.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -29,6 +30,8 @@ class MenuScreen extends ConsumerWidget {
       (l.menuHistory, Icons.history, '/workout/last'),
       if (assistantEnabled) (l.menuSearchMachine, Icons.photo_camera, '/assistant?machine=1'),
       (l.menuTrainingPreferences, Icons.tune, '/account/preferences'),
+      (l.menuReplayWorkoutTour, Icons.school_outlined, '/workout/today?tour=1'),
+      (l.menuReplayExecutionTour, Icons.timer_outlined, '/workout/tutorial/execution?source=menu'),
     ];
 
     ListTile link((String, IconData, String) item) => ListTile(
@@ -50,6 +53,12 @@ class MenuScreen extends ConsumerWidget {
           link((l.menuUpdateProfile, Icons.person, '/account/profile')),
           const _BiometricToggle(),
           _SectionHeader(l.menuSectionApp),
+          ListTile(
+            leading: const Icon(Icons.lightbulb_outline),
+            title: Text(l.menuReplayTour),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => ref.read(featureTourReplayProvider.notifier).state++,
+          ),
           ListTile(
             leading: const Icon(Icons.brightness_6_outlined),
             title: Text(l.menuAppearance),

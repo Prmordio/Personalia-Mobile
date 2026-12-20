@@ -5,8 +5,10 @@ import '../../state/rest_timer_controller.dart';
 import '../../state/workout_live_activity.dart';
 import '../../state/workout_session_cache.dart';
 import 'exercise_video_sheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'workout_action_button.dart';
 
 /// Card de um exercício do treino de hoje: status do cronômetro, última carga e ações.
@@ -21,7 +23,13 @@ class TodayExerciseCard extends ConsumerWidget {
     this.dayName,
     required this.onSwap,
     required this.onStart,
+    this.tourCardKey,
+    this.tourSwapKey,
   });
+
+  /// Alvos do tour da lista: o cartão (executar) e o botão de trocar.
+  final GlobalKey? tourCardKey;
+  final GlobalKey? tourSwapKey;
 
   final WorkoutExercise exercise;
   final WorkoutExercise effectiveExercise;
@@ -65,6 +73,7 @@ class TodayExerciseCard extends ConsumerWidget {
     }
 
     return Card(
+      key: tourCardKey,
       margin: const EdgeInsets.only(bottom: 12),
       color: cardColor,
       clipBehavior: Clip.antiAlias,
@@ -177,7 +186,10 @@ class TodayExerciseCard extends ConsumerWidget {
                                   effectiveExercise.repeticoes!,
                                 ),
                               if (finished)
-                                WorkoutStat(context.l10n.statTime, timerState.weight),
+                                WorkoutStat(
+                                  context.l10n.statTime,
+                                  timerState.weight,
+                                ),
                               WorkoutStat(
                                 context.l10n.statLastTime,
                                 lastWeight ?? '—',
@@ -273,9 +285,7 @@ class TodayExerciseCard extends ConsumerWidget {
                         try {
                           await cache.ignoreNative(effectiveExercise.nome);
                           ref
-                              .read(
-                                restTimerProvider(timerKey).notifier,
-                              )
+                              .read(restTimerProvider(timerKey).notifier)
                               .resetForNewSession();
                           await cache.flush();
                           await ref
@@ -302,6 +312,7 @@ class TodayExerciseCard extends ConsumerWidget {
                     ),
                   ),
                   WorkoutActionButton(
+                    key: tourSwapKey,
                     icon: Icons.swap_horiz,
                     label: context.l10n.btnSwap,
                     color: const Color(0xFFFF6B35),

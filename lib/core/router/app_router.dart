@@ -2,7 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../telemetry/navigation_telemetry.dart';
+
 import '../../features/account/presentation/edit_profile_screen.dart';
+import '../../features/workout/presentation/execution_tutorial_screen.dart';
 import '../../features/assistant/presentation/assistant_chat_screen.dart';
 import '../../features/account/presentation/edit_training_preferences_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
@@ -38,6 +41,7 @@ GoRouter buildRouter({
   return GoRouter(
     initialLocation: '/home',
     refreshListenable: refresh,
+    observers: [TelemetryNavigatorObserver()],
     redirect: (context, state) async {
       String? token;
       try {
@@ -170,7 +174,18 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: '/workout/today',
-        builder: (context, state) => const TodayWorkoutScreen(),
+        builder: (context, state) => TodayWorkoutScreen(
+          forceTour: state.uri.queryParameters['tour'] == '1',
+        ),
+      ),
+      // Tutorial da execução: tela de exemplo (sem dados reais). `return=1` volta para a
+      // execução real ao fechar (abertura automática).
+      GoRoute(
+        path: '/workout/tutorial/execution',
+        builder: (context, state) => ExecutionTutorialScreen(
+          source: state.uri.queryParameters['source'] ?? 'menu',
+          returnWhenDone: state.uri.queryParameters['return'] == '1',
+        ),
       ),
       GoRoute(
         path: '/workout/day',

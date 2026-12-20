@@ -2366,6 +2366,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuSectionAccount => 'Account';
 
   @override
+  String get menuReplayTour => 'Replay app tour';
+
+  @override
+  String get tourNextButton => 'Next';
+
+  @override
+  String get tourDoneButton => 'Done';
+
+  @override
+  String get tourSkipButton => 'Skip';
+
+  @override
+  String tourStepCounter(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get tourHomeTitle => 'Home';
+
+  @override
+  String get tourHomeBody =>
+      'Your workout of the day and this week\'s progress are here.';
+
+  @override
+  String get tourReportsTitle => 'Reports';
+
+  @override
+  String get tourReportsBody =>
+      'Track your progress: frequency, loads, volume and body measurements.';
+
+  @override
+  String get tourMenuTitle => 'Menu';
+
+  @override
+  String get tourMenuBody =>
+      'History, preferences, profile, subscription, appearance and language are here.';
+
+  @override
+  String get tourAssistantTitle => 'Assistant';
+
+  @override
+  String get tourAssistantBody =>
+      'Ask about exercises and machines whenever you want. You can also send a photo of a machine.';
+
+  @override
+  String get menuReplayWorkoutTour => 'Workout tutorial';
+
+  @override
+  String get tourHelpTooltip => 'View tutorial';
+
+  @override
+  String get workoutTourExecuteTitle => 'Start the exercise';
+
+  @override
+  String get workoutTourExecuteBody =>
+      'Tap the exercise to open execution: sets, timer and weight.';
+
+  @override
+  String get workoutTourSwapTitle => 'Swap the exercise';
+
+  @override
+  String get workoutTourSwapBody =>
+      'No machine or prefer another? Swap it for an alternative.';
+
+  @override
+  String get executionTourSetsTitle => 'Sets';
+
+  @override
+  String get executionTourSetsBody =>
+      'Each set shows here. Mark each one when you finish it.';
+
+  @override
+  String get executionTourTimerTitle => 'Rest timer';
+
+  @override
+  String get executionTourTimerBody =>
+      'Tap to start or pause the rest between sets.';
+
+  @override
+  String get executionTourWeightTitle => 'Weight used';
+
+  @override
+  String get executionTourWeightBody =>
+      'Enter the load for this set. It shows as a reference in your next workout.';
+
+  @override
+  String get menuReplayExecutionTour => 'Execution tutorial';
+
+  @override
+  String get tutorialExecutionTitle => 'Execution tutorial';
+
+  @override
+  String get tutorialExecutionNotice =>
+      'This is an example to learn how the screen works. Nothing is saved.';
+
+  @override
+  String get tutorialSampleExercise => 'Bench press (example)';
+
+  @override
   String get menuSectionApp => 'App';
 
   @override

@@ -1,11 +1,14 @@
 import 'workout_session_actions.dart';
 import '../state/workout_session_cache.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/remote_config/feature_flags.dart';
 import '../../../core/telemetry/app_telemetry.dart';
+import '../../feature_tour/presentation/screen_tour.dart';
+import '../../feature_tour/state/feature_tour_store.dart';
 import '../../home/data/app_api.dart';
 import '../../home/state/today_workout_override.dart';
 import '../data/workout_summary.dart';
@@ -28,7 +31,10 @@ typedef _PendingCelebration = ({
 });
 
 class TodayWorkoutScreen extends ConsumerStatefulWidget {
-  const TodayWorkoutScreen({super.key});
+  const TodayWorkoutScreen({super.key, this.forceTour = false});
+
+  /// Abre o tutorial da lista mesmo que já tenha sido visto (item "Tutorial do treino").
+  final bool forceTour;
 
   @override
   ConsumerState<TodayWorkoutScreen> createState() => _TodayWorkoutScreenState();
@@ -40,6 +46,26 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
   bool _cacheReady = false;
   bool _cacheOpening = false;
   bool _cacheFailed = false;
+  final _tour = ScreenTour(workoutListTourId);
+  final _firstCardKey = GlobalKey();
+  final _swapKey = GlobalKey();
+  bool _forcedTourHandled = false;
+
+  /// Balões do tour da lista: executar (primeiro cartão) e trocar (botão do cartão).
+  List<ScreenTourStep> _listSteps(AppLocalizations l) => [
+    ScreenTourStep(
+      target: _firstCardKey,
+      name: 'execute',
+      title: l.workoutTourExecuteTitle,
+      body: l.workoutTourExecuteBody,
+    ),
+    ScreenTourStep(
+      target: _swapKey,
+      name: 'swap',
+      title: l.workoutTourSwapTitle,
+      body: l.workoutTourSwapBody,
+    ),
+  ];
   List<WorkoutExercise>? _cachedExercises;
   final List<_PendingCelebration> _celebrationQueue = [];
 
@@ -395,6 +421,19 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tourStore = ref.watch(featureTourStoreProvider).asData?.value;
+    if (widget.forceTour && !_forcedTourHandled) {
+      _forcedTourHandled = true;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _tour.start(
+          context,
+          steps: _listSteps(context.l10n),
+          source: 'menu',
+          store: tourStore,
+        );
+      });
+    }
     final todayAsync = ref.watch(effectiveTodayWorkoutProvider);
     final historyAsync = ref.watch(workoutHistoryProvider);
     final lastWeights = <String, String>{};
@@ -416,6 +455,16 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
       appBar: AppBar(
         title: Text(l.todayWorkoutTitle),
         actions: [
+          IconButton(
+            tooltip: l.tourHelpTooltip,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => _tour.start(
+              context,
+              steps: _listSteps(l),
+              source: 'help',
+              store: tourStore,
+            ),
+          ),
           if (_cacheReady)
             IconButton(
               tooltip: l.cancelWorkoutLabel,
@@ -519,6 +568,11 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
               .where((e) => timerStates[e.nome]!.finished)
               .toList();
           final allDone = exercises.isNotEmpty && pending.isEmpty;
+          _tour.maybeAuto(
+            context,
+            steps: () => _listSteps(context.l10n),
+            store: tourStore,
+          );
           if (!allDone) _finishTriggered = false;
 
           if (allDone &&
@@ -551,6 +605,10 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
               if (exercises.isEmpty) Text(l.todayNoExercises),
               for (final ex in pending)
                 TodayExerciseCard(
+                  tourCardKey: identical(ex, pending.first)
+                      ? _firstCardKey
+                      : null,
+                  tourSwapKey: identical(ex, pending.first) ? _swapKey : null,
                   exercise: ex,
                   effectiveExercise: _effectiveFor(ex),
                   isSwapped: _sessionSwaps.containsKey(

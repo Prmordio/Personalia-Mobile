@@ -2379,6 +2379,105 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuSectionAccount => 'Cuenta';
 
   @override
+  String get menuReplayTour => 'Ver tutorial de nuevo';
+
+  @override
+  String get tourNextButton => 'Siguiente';
+
+  @override
+  String get tourDoneButton => 'Listo';
+
+  @override
+  String get tourSkipButton => 'Omitir';
+
+  @override
+  String tourStepCounter(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get tourHomeTitle => 'Inicio';
+
+  @override
+  String get tourHomeBody =>
+      'Aquí están tu entrenamiento del día y el progreso de la semana.';
+
+  @override
+  String get tourReportsTitle => 'Informes';
+
+  @override
+  String get tourReportsBody =>
+      'Sigue tu evolución: frecuencia, cargas, volumen y medidas corporales.';
+
+  @override
+  String get tourMenuTitle => 'Menú';
+
+  @override
+  String get tourMenuBody =>
+      'Historial, preferencias, perfil, suscripción, apariencia e idioma están aquí.';
+
+  @override
+  String get tourAssistantTitle => 'Asistente';
+
+  @override
+  String get tourAssistantBody =>
+      'Pregunta sobre ejercicios y máquinas cuando quieras. También puedes enviar una foto de una máquina.';
+
+  @override
+  String get menuReplayWorkoutTour => 'Tutorial del entrenamiento';
+
+  @override
+  String get tourHelpTooltip => 'Ver tutorial';
+
+  @override
+  String get workoutTourExecuteTitle => 'Iniciar el ejercicio';
+
+  @override
+  String get workoutTourExecuteBody =>
+      'Toca el ejercicio para abrir la ejecución: series, temporizador y peso.';
+
+  @override
+  String get workoutTourSwapTitle => 'Cambiar el ejercicio';
+
+  @override
+  String get workoutTourSwapBody =>
+      '¿Sin la máquina o prefieres otro? Cámbialo por una alternativa.';
+
+  @override
+  String get executionTourSetsTitle => 'Series';
+
+  @override
+  String get executionTourSetsBody =>
+      'Cada serie aparece aquí. Márcala cuando termines.';
+
+  @override
+  String get executionTourTimerTitle => 'Temporizador de descanso';
+
+  @override
+  String get executionTourTimerBody =>
+      'Toca para iniciar o pausar el descanso entre series.';
+
+  @override
+  String get executionTourWeightTitle => 'Peso usado';
+
+  @override
+  String get executionTourWeightBody =>
+      'Escribe la carga de esta serie. Aparece como referencia en tu próximo entrenamiento.';
+
+  @override
+  String get menuReplayExecutionTour => 'Tutorial de la ejecución';
+
+  @override
+  String get tutorialExecutionTitle => 'Tutorial de la ejecución';
+
+  @override
+  String get tutorialExecutionNotice =>
+      'Este es un ejemplo para aprender a usar la pantalla. No se guarda nada.';
+
+  @override
+  String get tutorialSampleExercise => 'Press de banca (ejemplo)';
+
+  @override
   String get menuSectionApp => 'Aplicación';
 
   @override

@@ -65,6 +65,9 @@ class AppTelemetry {
   static final instance = AppTelemetry._();
   bool _enabled = false;
   bool get enabled => _enabled;
+
+  /// Última tela registrada: usada como `parent_screen` dos overlays.
+  String? get currentScreen => _lastScreen;
   String? _lastScreen;
   String? _pendingScreen;
   final _sinceLaunch = Stopwatch();
@@ -109,13 +112,6 @@ class AppTelemetry {
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       _enabled,
     );
-    if (_enabled) {
-      FirebaseCrashlytics.instance.recordError(
-        Exception('[TEST] Crashlytics initialization test'),
-        StackTrace.current,
-        reason: 'crashlytics_test_initialization',
-      );
-    }
     await FirebasePerformance.instance.setPerformanceCollectionEnabled(
       _enabled,
     );

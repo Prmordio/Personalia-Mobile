@@ -1,0 +1,3 @@
+- Tutorial inicial: mostra o que cada aba faz e como usar o assistente na primeira abertura. Pode ser revisto em Menu › Ver tutorial de novo.
+- Tutorial do treino: explica como iniciar o exercício, trocá-lo, usar as séries e o timer e digitar o peso. Abre na primeira vez e pelo ícone de ajuda.
+- Tutorial da execução com exemplo: uma tela de exemplo mostra como usar as séries, o timer e o peso sem alterar seus dados. Abre antes do primeiro exercício de força e também em Menu › Tutorial da execução.
