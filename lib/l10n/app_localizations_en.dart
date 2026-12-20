@@ -2228,6 +2228,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeWeekDayMissed(String weekday) {
+    return '$weekday: missed workout';
+  }
+
+  @override
+  String homeWeekDayRest(String weekday) {
+    return '$weekday: rest day';
+  }
+
+  @override
   String homeWeekDayToday(String day) {
     return '$day, today';
   }

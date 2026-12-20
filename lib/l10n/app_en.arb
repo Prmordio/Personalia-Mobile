@@ -937,6 +937,8 @@
   "homeWeekSemantics": "Your week: {done} of {goal} workouts. Tap to see frequency.",
   "homeWeekDayDone": "{weekday}: workout done",
   "homeWeekDayPending": "{weekday}: no workout",
+  "homeWeekDayMissed": "{weekday}: missed workout",
+  "homeWeekDayRest": "{weekday}: rest day",
   "homeWeekDayToday": "{day}, today",
   "homeTipReadMore": "Read more",
   "homeTipReadLess": "Read less",

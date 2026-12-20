@@ -1,0 +1,1 @@
+- Tarjeta semanal ahora muestra iconos claros para indicar el estado de cada día, lo que te permite ver de un vistazo qué entrenamientos completaste, cuáles perdiste, tus días de descanso y los que están por venir.

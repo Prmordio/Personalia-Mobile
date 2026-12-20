@@ -9,6 +9,7 @@ import '../../../reports/data/reports_api.dart';
 import '../../data/app_api.dart';
 import '../../domain/plan_cycle_week.dart';
 import '../../domain/week_strip.dart';
+import '../../state/today_workout_override.dart';
 
 /// "Sua semana": 7 dias seg→dom, contador e a semana do plano no rodapé. Some se a
 /// frequência ou o resumo semanal falharem (não é crítico para treinar).
@@ -31,7 +32,13 @@ class WeekStripCard extends ConsumerWidget {
     }
 
     final today = now ?? DateTime.now();
-    final strip = buildWeekStrip(frequencyData, now: today);
+    final restToday =
+        ref.watch(effectiveTodayWorkoutProvider).asData?.value.isRest == true;
+    final strip = buildWeekStrip(
+      frequencyData,
+      now: today,
+      restToday: restToday,
+    );
     final goal = summaryData.workoutsPlanned;
     final progress = ref.watch(planProgressProvider).asData?.value;
     final l = context.l10n;
@@ -67,7 +74,7 @@ class WeekStripCard extends ConsumerWidget {
                   }
                 : null,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -91,7 +98,7 @@ class WeekStripCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -100,7 +107,7 @@ class WeekStripCard extends ConsumerWidget {
                     ],
                   ),
                   if (footer != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     ExcludeSemantics(
                       child: Row(
                         children: [
@@ -143,27 +150,47 @@ class _DayDot extends StatelessWidget {
     final l = context.l10n;
     final letter = DateFormat.EEEEE(locale).format(day.date).toUpperCase();
     final weekday = DateFormat.EEEE(locale).format(day.date);
-    final status = day.trained
-        ? l.homeWeekDayDone(weekday)
-        : l.homeWeekDayPending(weekday);
+    final status = switch (day.status) {
+      WeekDayStatus.trained => l.homeWeekDayDone(weekday),
+      WeekDayStatus.missed => l.homeWeekDayMissed(weekday),
+      WeekDayStatus.rest => l.homeWeekDayRest(weekday),
+      WeekDayStatus.upcoming => l.homeWeekDayPending(weekday),
+    };
+    final (IconData? icon, Color background, Color iconColor) = switch (day.status) {
+      WeekDayStatus.trained => (
+        Icons.check,
+        scheme.primary,
+        scheme.onPrimary,
+      ),
+      WeekDayStatus.missed => (
+        Icons.close,
+        scheme.surfaceContainerHigh,
+        scheme.error,
+      ),
+      WeekDayStatus.rest => (
+        Icons.bedtime_outlined,
+        scheme.surfaceContainerHigh,
+        scheme.onSurfaceVariant,
+      ),
+      WeekDayStatus.upcoming => (null, scheme.surfaceContainerHigh, scheme.onSurfaceVariant),
+    };
     return Semantics(
       label: day.isToday ? l.homeWeekDayToday(status) : status,
       excludeSemantics: true,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: day.trained ? scheme.primary : scheme.surfaceContainerHigh,
+              color: background,
               border: day.isToday
                   ? Border.all(color: scheme.secondary, width: 2)
                   : null,
             ),
-            child: day.trained
-                ? Icon(Icons.check, size: 18, color: scheme.onPrimary)
-                : null,
+            child: icon == null ? null : Icon(icon, size: 18, color: iconColor),
           ),
           const SizedBox(height: 4),
           Text(

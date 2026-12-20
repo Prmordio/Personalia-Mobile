@@ -3915,6 +3915,18 @@ abstract class AppLocalizations {
   /// **'{weekday}: sem treino'**
   String homeWeekDayPending(String weekday);
 
+  /// No description provided for @homeWeekDayMissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}: faltou ao treino'**
+  String homeWeekDayMissed(String weekday);
+
+  /// No description provided for @homeWeekDayRest.
+  ///
+  /// In pt, this message translates to:
+  /// **'{weekday}: dia de descanso'**
+  String homeWeekDayRest(String weekday);
+
   /// No description provided for @homeWeekDayToday.
   ///
   /// In pt, this message translates to:

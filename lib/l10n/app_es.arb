@@ -937,6 +937,8 @@
   "homeWeekSemantics": "Tu semana: {done} de {goal} entrenamientos. Toca para ver la frecuencia.",
   "homeWeekDayDone": "{weekday}: entrenamiento hecho",
   "homeWeekDayPending": "{weekday}: sin entrenamiento",
+  "homeWeekDayMissed": "{weekday}: entrenamiento perdido",
+  "homeWeekDayRest": "{weekday}: día de descanso",
   "homeWeekDayToday": "{day}, hoy",
   "homeTipReadMore": "Leer más",
   "homeTipReadLess": "Leer menos",

@@ -1,0 +1,1 @@
+- Weekly card now displays clear icons to show the status of each day — making it easy to see at a glance which workouts you completed, missed, have scheduled for rest, or are coming up next.

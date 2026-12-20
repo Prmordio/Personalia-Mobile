@@ -52,6 +52,9 @@ SubscriptionInfo _subscription({
   provider: 'google',
 );
 
+WeekDayStatus statusOfDay(WeekStrip strip, int day) =>
+    strip.days.firstWhere((d) => d.date.day == day).status;
+
 FrequencyReport _frequency({
   List<int> trainedDays = const [],
   List<Map<String, Object>> weekly = const [],
@@ -481,6 +484,40 @@ void main() {
         strip.days.where((d) => d.isToday).single.date,
         DateTime(2026, 11, 25),
       );
+    });
+
+    test('should_classify_each_day_as_trained_missed_rest_or_upcoming', () {
+      // Quarta 25/11: seg 23 treinou, ter 24 faltou, qua 25 (hoje) sem treino, qui 26+ futuro.
+      final strip = buildWeekStrip(_frequency(trainedDays: [23]), now: now);
+      WeekDayStatus statusOf(int day) =>
+          strip.days.firstWhere((d) => d.date.day == day).status;
+      expect(statusOf(23), WeekDayStatus.trained);
+      expect(statusOf(24), WeekDayStatus.missed);
+      expect(statusOf(25), WeekDayStatus.upcoming);
+      expect(statusOf(26), WeekDayStatus.upcoming);
+    });
+
+    test('should_mark_today_as_rest_only_when_todays_workout_is_rest', () {
+      final strip = buildWeekStrip(
+        _frequency(),
+        now: now,
+        restToday: true,
+      );
+      expect(
+        strip.days.where((d) => d.isToday).single.status,
+        WeekDayStatus.rest,
+      );
+      expect(statusOfDay(strip, 24), WeekDayStatus.missed);
+    });
+
+    test('should_not_claim_status_for_days_outside_the_frequency_month', () {
+      // Segunda 30/11 → dom 06/12: dias de dezembro não têm dado de frequência.
+      final strip = buildWeekStrip(
+        _frequency(trainedDays: [30]),
+        now: DateTime(2026, 11, 30, 10),
+      );
+      expect(statusOfDay(strip, 1), WeekDayStatus.upcoming);
+      expect(statusOfDay(strip, 30), WeekDayStatus.trained);
     });
 
     test('should_mark_trained_days_of_the_current_week_only', () {

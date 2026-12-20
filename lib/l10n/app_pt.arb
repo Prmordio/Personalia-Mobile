@@ -1240,6 +1240,22 @@
       }
     }
   },
+  "homeWeekDayMissed": "{weekday}: faltou ao treino",
+  "@homeWeekDayMissed": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekDayRest": "{weekday}: dia de descanso",
+  "@homeWeekDayRest": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
   "homeWeekDayToday": "{day}, hoje",
   "@homeWeekDayToday": {
     "placeholders": {

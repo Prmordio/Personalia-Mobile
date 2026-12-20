@@ -2235,6 +2235,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String homeWeekDayMissed(String weekday) {
+    return '$weekday: faltou ao treino';
+  }
+
+  @override
+  String homeWeekDayRest(String weekday) {
+    return '$weekday: dia de descanso';
+  }
+
+  @override
   String homeWeekDayToday(String day) {
     return '$day, hoje';
   }

@@ -1,0 +1,1 @@
+- Cartão semanal agora exibe ícones claros para mostrar o status de cada dia — facilitando ver rapidamente quais treinos você já concluiu, quais perdeu, quais são de descanso e quais ainda estão por vir.

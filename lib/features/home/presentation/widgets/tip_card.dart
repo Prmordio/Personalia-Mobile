@@ -67,7 +67,8 @@ class _TipCardState extends State<TipCard> {
                         TextButton(
                           style: TextButton.styleFrom(
                             padding: EdgeInsets.zero,
-                            minimumSize: const Size(48, 40),
+                            minimumSize: const Size(48, 28),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           onPressed: () =>
                               setState(() => _expanded = !_expanded),
