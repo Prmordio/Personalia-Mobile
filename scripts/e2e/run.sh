@@ -102,7 +102,7 @@ grant_permissions() {
 }
 
 # Grupos do all_test.dart (= nome do arquivo de teste). Sem argumento, todos.
-ALL_SUITES=(measures signup swap workout)
+ALL_SUITES=(measures signup swap tutorial workout)
 [ "$#" -gt 0 ] || set -- "${ALL_SUITES[@]}"
 SUITES=()
 for name in "$@"; do

@@ -3,6 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'measures_test.dart' as measures;
 import 'signup_test.dart' as signup;
 import 'swap_test.dart' as swap;
+import 'tutorial_test.dart' as tutorial;
 import 'workout_test.dart' as workout;
 
 /// Todos os fluxos num app só. No celular cada arquivo de integration_test/ vira um APK próprio
@@ -15,5 +16,6 @@ void main() {
   group('measures', measures.main);
   group('signup', signup.main);
   group('swap', swap.main);
+  group('tutorial', tutorial.main);
   group('workout', workout.main);
 }

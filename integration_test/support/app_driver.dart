@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personalia_app/core/network/token_storage.dart';
+import 'package:personalia_app/features/feature_tour/presentation/feature_tour_overlay.dart';
+import 'package:personalia_app/features/feature_tour/state/feature_tour_store.dart';
 import 'package:personalia_app/features/workout/state/workout_session_cache.dart';
 import 'package:personalia_app/l10n/app_localizations.dart';
 import 'package:personalia_app/main.dart' as app;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Ações comuns dos testes integrados sobre o app real (main.dart, backend local).
 ///
@@ -25,7 +28,11 @@ class AppDriver {
   /// apaga também o treino em andamento guardado no aparelho (WorkoutSessionCache, com as trocas
   /// da sessão) — para um teste não herdar o estado deixado pelo anterior no mesmo arquivo.
   /// Só essas chaves: apagar o armazenamento seguro inteiro trava a inicialização do app.
-  Future<void> launchLoggedOut({bool clearWorkoutSessions = false}) async {
+  ///
+  /// Os tours de funcionalidades cobrem a tela e engolem os toques, então por padrão são marcados
+  /// como vistos; com [showTours] o app se comporta como no primeiro uso (tutorial_test.dart).
+  Future<void> launchLoggedOut({bool clearWorkoutSessions = false, bool showTours = false}) async {
+    await _setToursSeen(!showTours);
     if (clearWorkoutSessions) {
       await _previousCache?.flush();
       const storage = FlutterSecureStorage();
@@ -47,6 +54,35 @@ class AppDriver {
     await waitFor(find.byType(TextField), timeout: const Duration(seconds: 60));
     _previousCache = ProviderScope.containerOf(tester.element(find.byType(app.PersonaliaApp)))
         .read(workoutSessionCacheProvider);
+  }
+
+  static Future<void> _setToursSeen(bool seen) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final id in [shellTourId, workoutListTourId, workoutExecutionTourId]) {
+      final key = FeatureTourStore.keyFor(id);
+      await (seen ? prefs.setBool(key, true) : prefs.remove(key));
+    }
+  }
+
+  /// Percorre o tour aberto pelo "Próximo" até o "Concluir", conferindo que os balões [titles]
+  /// aparecem nessa ordem. Passos além deles (o do assistente depende de flag remota) são só
+  /// avançados.
+  Future<void> completeTour(List<String> titles) async {
+    final overlay = find.byType(FeatureTourOverlay);
+    await waitFor(overlay);
+    final l = l10n;
+    Future<void> advance() async {
+      final done = find.descendant(of: overlay, matching: find.text(l.tourDoneButton));
+      await tapText(done.evaluate().isEmpty ? l.tourNextButton : l.tourDoneButton);
+    }
+
+    for (final title in titles) {
+      await waitFor(find.descendant(of: overlay, matching: find.text(title)));
+      await advance();
+    }
+    while (overlay.evaluate().isNotEmpty) {
+      await advance();
+    }
   }
 
   /// Textos do app no idioma em que ele está rodando (o do celular).
@@ -216,11 +252,19 @@ class AppDriver {
     await waitFor(find.textContaining(text), timeout: timeout);
   }
 
-  Future<void> loginWithPassword(String email, String password) async {
+  /// [onLoggedIn] roda assim que o login passa, antes de recusar a biometria — para o que abre
+  /// por cima desse diálogo (o tour da Início).
+  Future<void> loginWithPassword(
+    String email,
+    String password, {
+    Future<void> Function()? onLoggedIn,
+  }) async {
     final l = l10n;
     await enterText(fieldWithHint(l.onboardingEmailHint), email);
     await enterText(fieldWithHint(l.passwordHint), password);
     await tapText(l.entrar);
+    await waitForGone(fieldWithHint(l.passwordHint), timeout: const Duration(seconds: 45));
+    await onLoggedIn?.call();
     await _declineBiometricOffer();
   }
 
@@ -229,7 +273,6 @@ class AppDriver {
   /// ativa para a conta — então espera um pouco e recusa se vier.
   Future<void> _declineBiometricOffer() async {
     final l = l10n;
-    await waitForGone(fieldWithHint(l.passwordHint), timeout: const Duration(seconds: 45));
     final offer = find.text(l.biometricOfferTitle);
     final deadline = DateTime.now().add(const Duration(seconds: 6));
     while (DateTime.now().isBefore(deadline)) {
