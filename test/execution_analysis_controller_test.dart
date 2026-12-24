@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:personalia_app/core/telemetry/app_telemetry.dart';
 import 'package:personalia_app/features/execution_analysis/data/execution_analysis_api.dart';
 import 'package:personalia_app/features/execution_analysis/data/execution_recorder.dart';
 import 'package:personalia_app/features/execution_analysis/data/keyframe_extractor.dart';
@@ -124,6 +125,45 @@ void main() {
     expect(state.phase, ExecutionPhase.result);
     expect(state.feedbackFailed, isTrue);
     expect(state.report!.issues.map((i) => i.id), contains('depth'));
+  });
+
+  group('analytics', () {
+    final events = <(String, Map<String, Object?>)>[];
+    setUp(() {
+      events.clear();
+      AppTelemetry.instance.eventObserver = (name, params) => events.add((name, params));
+    });
+    tearDown(() => AppTelemetry.instance.eventObserver = null);
+
+    List<String> names() => [for (final e in events) e.$1];
+
+    test('should_report_a_set_without_reps_and_no_score', () async {
+      await analyze(const []);
+      expect(names(), ['execution_analysis_completed']);
+      expect(events.single.$2, {'outcome': 'no_reps', 'reps': 0, 'issues': 0, 'duration_s': 0});
+    });
+
+    test('should_report_the_result_and_the_feedback', () async {
+      api.response = const ExecutionFeedback(feedback: 'Boa!', confirmedIssueIds: []);
+      await analyze(_squats(3));
+      expect(names(), ['execution_analysis_completed', 'execution_analysis_feedback']);
+      expect(events.first.$2['outcome'], 'result');
+      expect(events.first.$2['reps'], 3);
+      expect(events.first.$2['score'], controller.state.report!.score);
+      expect(events.last.$2, {'outcome': 'ok'});
+    });
+
+    test('should_report_failed_feedback_when_the_backend_fails', () async {
+      api.error = DioException(requestOptions: RequestOptions(path: '/app/execution-analysis'));
+      await analyze(_squats(2));
+      expect(events.last.$2, {'outcome': 'failed'});
+    });
+
+    test('should_report_failed_feedback_when_the_answer_is_empty', () async {
+      api.response = const ExecutionFeedback(feedback: null, confirmedIssueIds: []);
+      await analyze(_squats(2));
+      expect(events.last.$2, {'outcome': 'failed'});
+    });
   });
 
   group('frameAt', () {

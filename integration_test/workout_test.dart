@@ -73,7 +73,8 @@ void main() {
 
     // Finalizar o treino: com todos os exercícios concluídos o app já abre o resumo; senão,
     // passa pelo "Finalizar treino" + confirmação.
-    final summary = driver.onTopRoute(find.text(l.btnFinishWithoutCard));
+    // Pelo título: em telas como a do tablet o botão fica abaixo da dobra e só é construído ao rolar.
+    final summary = driver.onTopRoute(find.text(l.workoutFinishedTitle));
     await driver.idle(const Duration(seconds: 2));
     if (summary.evaluate().isEmpty) {
       await driver.tapText(l.btnFinishWorkout);

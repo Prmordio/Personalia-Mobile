@@ -239,12 +239,16 @@ class OnboardingController extends StateNotifier<OnboardingState> {
   Future<void> resume() async {
     state = state.copyWith(loading: true, error: null);
     // Bloqueio por idade sobrevive ao app fechado: volta direto para a tela de saída.
-    if (await _ageBlockStore.isBlockedFor(await _userId())) {
+    final blocked = await _ageBlockStore.isBlockedFor(await _userId());
+    // A wizard pode ter sido fechada (logout, invalidate) enquanto esperava.
+    if (!mounted) return;
+    if (blocked) {
       state = state.copyWith(loading: false, resumed: true, ageBlocked: true);
       return;
     }
     try {
       final status = await _api.getStatus();
+      if (!mounted) return;
       final p = status.profile;
       final a = status.anamnesis;
       final t = status.trainingPreferences;
@@ -276,7 +280,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       );
     } catch (_) {
       // Falha ao consultar o status: segue do início (perfil) em vez de travar a wizard.
-      state = state.copyWith(loading: false, resumed: true);
+      if (mounted) state = state.copyWith(loading: false, resumed: true);
     }
   }
 

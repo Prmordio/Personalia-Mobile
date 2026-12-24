@@ -1,0 +1,2 @@
+- Correção de estabilidade no cadastro inicial, ao sair da tela enquanto os dados ainda carregam.
+- Melhorias nas métricas de uso de vídeos, troca de exercícios e análise de execução.

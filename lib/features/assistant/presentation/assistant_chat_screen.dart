@@ -245,6 +245,7 @@ class _Bubble extends StatelessWidget {
                       onPressed: () => showExerciseVideoSheet(
                         context,
                         exerciseName: message.exerciseName!,
+                        source: VideoSource.assistant,
                       ),
                       icon: const Icon(Icons.play_circle_outline),
                       label: Text(context.l10n.assistantVideoBtn),

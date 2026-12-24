@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/telemetry/app_telemetry.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../home/data/app_api.dart';
 
+/// Screen the swap was started from, sent with `exercise_swapped`.
+enum SwapSource {
+  todayList('today_list'),
+  execution('execution');
+
+  const SwapSource(this.analyticsName);
+  final String analyticsName;
+}
+
 class SwapExerciseArgs {
-  const SwapExerciseArgs({required this.exercise});
+  const SwapExerciseArgs({required this.exercise, required this.source});
   final WorkoutExercise exercise;
+  final SwapSource source;
 }
 
 final _alternativesProvider = FutureProvider.autoDispose
@@ -92,7 +103,10 @@ class SwapExerciseScreen extends ConsumerWidget {
               return _AlternativeCard(
                 alternative: alt,
                 originalExercise: args.exercise,
-                onTap: () => Navigator.of(context).pop(alt),
+                onTap: () {
+                  AppTelemetry.instance.event('exercise_swapped', {'source': args.source.analyticsName});
+                  Navigator.of(context).pop(alt);
+                },
               );
             },
           );

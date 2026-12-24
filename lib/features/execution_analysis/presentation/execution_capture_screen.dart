@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/telemetry/app_telemetry.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/execution_recorder.dart';
 import '../data/local_video_store.dart';
@@ -58,6 +59,7 @@ class _ExecutionCaptureScreenState extends ConsumerState<ExecutionCaptureScreen>
     WidgetsBinding.instance.addObserver(this);
     // A pose e o vídeo são processados em retrato; a UI não pode girar junto com o aparelho.
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AppTelemetry.instance.event('execution_analysis_opened');
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -68,6 +70,7 @@ class _ExecutionCaptureScreenState extends ConsumerState<ExecutionCaptureScreen>
       if (!mounted) return;
       final accepted = await _askConsent();
       if (!accepted) {
+        AppTelemetry.instance.event('execution_analysis_consent_declined');
         if (mounted) Navigator.of(context).pop();
         return;
       }
@@ -100,6 +103,7 @@ class _ExecutionCaptureScreenState extends ConsumerState<ExecutionCaptureScreen>
       await recorder.initialize(lens: _lens);
     } catch (e) {
       debugPrint('camera init failed: $e');
+      AppTelemetry.instance.event('execution_analysis_camera_failed');
       await recorder.dispose();
       if (mounted) setState(() => _cameraError = true);
       return;

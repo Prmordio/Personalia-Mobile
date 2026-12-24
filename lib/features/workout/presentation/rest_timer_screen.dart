@@ -362,6 +362,7 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
                 onPressed: () => showExerciseVideoSheet(
                   context,
                   exerciseName: exercise.nome,
+                  source: VideoSource.execution,
                 ),
               ),
               if (executionRuleKey case final ruleSetKey?)
@@ -572,6 +573,7 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
                 onPressed: () => showExerciseVideoSheet(
                   context,
                   exerciseName: exercise.nome,
+                  source: VideoSource.execution,
                 ),
               ),
               WorkoutActionButton(
@@ -584,7 +586,7 @@ class _RestTimerScreenState extends ConsumerState<RestTimerScreen>
                       .push<ExerciseAlternative>(
                         MaterialPageRoute(
                           builder: (_) => SwapExerciseScreen(
-                            args: SwapExerciseArgs(exercise: exercise),
+                            args: SwapExerciseArgs(exercise: exercise, source: SwapSource.execution),
                           ),
                         ),
                       );

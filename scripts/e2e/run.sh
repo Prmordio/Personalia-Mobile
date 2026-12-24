@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Testes integrados do app no celular Android (via USB) contra o backend
+# Testes integrados do app num aparelho Android (USB ou Wi-Fi) contra o backend
 # local (docker-compose.dev.yml).
 #
 #   scripts/e2e/run.sh                 # todos (integration_test/all_test.dart)
 #   scripts/e2e/run.sh signup workout  # só os grupos signup e workout (= signup_test.dart, workout_test.dart)
-#   E2E_DEVICE=RXCRC005XFJ scripts/e2e/run.sh   # força um celular (serial do `adb devices`)
+#   E2E_DEVICE=RXCRC005XFJ scripts/e2e/run.sh   # pula a escolha do celular (serial do `adb devices`)
 #   KEEP_DATA=1 scripts/e2e/run.sh     # não apaga os usuários/emails de e2e no fim
 #   E2E_TIMEOUT=900 scripts/e2e/run.sh # teto em segundos para a suíte (padrão 1800)
 #   E2E_GRADLE_HEAP=3G E2E_GRADLE_WORKERS=4 scripts/e2e/run.sh  # build mais rápido, mais pesado
@@ -13,8 +13,10 @@
 # compila e instala uma vez. No fim imprime o resultado de cada teste (✅/❌ + primeiro erro) e
 # grava resumo.md e o log em build/e2e-reports/<data-hora>/. Sai com erro se algum teste falhou.
 #
-# Aparelho: só o celular conectado por USB (depuração USB ligada, tela desbloqueada). Emulador
-# não é usado: somado à stack Docker e ao build do Gradle, travava o notebook.
+# Aparelho: físico, por USB ou Wi-Fi (depuração ligada, tela desbloqueada); o script
+# lista os conectados e, havendo mais de um, pergunta qual usar. Emulador não é usado: somado à stack Docker e ao build do Gradle, travava o notebook.
+# Sem aparelho no USB, o script pede IP, porta e código e faz o `adb pair`/`adb connect` por Wi-Fi
+# (Android 11+, mesma rede do notebook). Deixe o aparelho na tomada.
 # O celular alcança o gateway e o Mailpit do host por `adb reverse` (localhost:3000 e :8025).
 #
 # Pré-requisito: `make dev-back-detached` (ou `dev-fast`) rodando (gateway, users, trainer, payment, notifier, mailpit,
@@ -55,25 +57,82 @@ curl -sf -o /dev/null http://localhost:8025/api/v1/messages || die "Mailpit fora
   die "notifier-api sem SMS_TRANSPORT=mailbox — recrie com: docker compose -f docker-compose.dev.yml up -d notifier-api"
 
 log "Aparelho"
-physical_serial() { "$ADB" devices | awk 'NR > 1 && $2 == "device" && $1 !~ /^emulator-/ {print $1; exit}'; }
-DEVICE="${E2E_DEVICE:-$(physical_serial)}"
-if [ -z "$DEVICE" ]; then
-  "$ADB" devices
-  die "Nenhum celular pronto no USB. Confira cabo, tela desbloqueada e a autorização de depuração USB (estado 'unauthorized' acima = aceite o aviso no celular)."
-fi
+# Lista os aparelhos (USB ou Wi-Fi) e pergunta qual usar quando há mais de um. Os que não estão prontos
+# (unauthorized/offline) aparecem na lista, mas não são selecionáveis; emulador fica de fora.
+DEVICE="${E2E_DEVICE:-}"
 [[ "$DEVICE" != emulator-* ]] || die "E2E roda só no celular — emulador ($DEVICE) não é suportado."
+
+has_device() { "$ADB" devices | awk -F'\t' '$2 == "device" && $1 !~ /^emulator-/ {found = 1} END {exit !found}'; }
+
+# Sem aparelho pronto (USB ou Wi-Fi já conectado): pareia e conecta por Wi-Fi com o que for digitado.
+# A porta de pareamento (janela do código) é diferente da porta de conexão (tela principal).
+connect_wifi() {
+  local ip port code
+  echo "Nenhum aparelho no USB. Conectando por Wi-Fi (Android 11+, mesma rede do notebook)."
+  echo "No aparelho: Opções do desenvolvedor > Depuração por Wi-Fi > Parear com código."
+  read -rp "IP do aparelho (Enter cancela): " ip || return 0
+  [ -n "$ip" ] || return 0
+  read -rp "Porta de pareamento (Enter se já pareou antes): " port || return 0
+  if [ -n "$port" ]; then
+    read -rp "Código de pareamento: " code || return 0
+    "$ADB" pair "$ip:$port" "$code" || die "Pareamento falhou — confira IP, porta e código."
+    sleep 3 # depois de parear, o adb às vezes já conecta sozinho
+    ! has_device || return 0
+  fi
+  read -rp "Porta de conexão (tela principal da Depuração por Wi-Fi): " port || return 0
+  # O adb connect sai com 0 mesmo quando falha; a lista abaixo é que confirma.
+  "$ADB" connect "$ip:$port" || true
+  sleep 2
+}
+
+# Sem terminal (CI, agente) não há quem responder.
+if [ -z "$DEVICE" ] && [ -t 0 ] && ! has_device; then connect_wifi; fi
+
+SERIALS=()
+echo "Aparelhos conectados:"
+while IFS=$'\t' read -r serial state; do
+  if [ "$state" != device ]; then
+    printf '  -) %-28s indisponível (%s)\n' "$serial" "$state"
+    continue
+  fi
+  SERIALS+=("$serial")
+  # </dev/null: o adb shell consumiria o resto da lista que o while está lendo.
+  model="$("$ADB" -s "$serial" shell getprop ro.product.model </dev/null 2>/dev/null | tr -d '\r' || true)"
+  version="$("$ADB" -s "$serial" shell getprop ro.build.version.release </dev/null 2>/dev/null | tr -d '\r' || true)"
+  printf '  %d) %-28s %s (Android %s)\n' "${#SERIALS[@]}" "$serial" "${model:-?}" "${version:-?}"
+done < <("$ADB" devices | awk -F'\t' 'NR > 1 && NF >= 2 && $1 !~ /^emulator-/ {print $1 "\t" $2}')
+
+[ "${#SERIALS[@]}" -gt 0 ] ||
+  die "Nenhum aparelho pronto. Confira cabo ou depuração por Wi-Fi, tela desbloqueada e a autorização de depuração USB (estado 'unauthorized' = aceite o aviso no celular)."
+
+if [ -n "$DEVICE" ]; then
+  [[ " ${SERIALS[*]} " == *" $DEVICE "* ]] || die "E2E_DEVICE=$DEVICE não está pronto na lista acima."
+elif [ "${#SERIALS[@]}" -eq 1 ]; then
+  DEVICE="${SERIALS[0]}"
+else
+  # Sem terminal (CI, agente) não há quem responder.
+  [ -t 0 ] || die "Mais de um celular conectado — escolha com E2E_DEVICE=<serial>."
+  while true; do
+    read -rp "Escolha [1-${#SERIALS[@]}]: " choice || die "Nenhum aparelho escolhido."
+    if [[ "$choice" =~ ^[1-9][0-9]*$ ]] && [ "$choice" -le "${#SERIALS[@]}" ]; then
+      DEVICE="${SERIALS[$((choice - 1))]}"
+      break
+    fi
+    echo "Opção inválida."
+  done
+fi
 
 # Restos de uma execução interrompida (portas do VM service redirecionadas, app aberto) fazem
 # o flutter test instalar e abrir o app mas nunca conectar nele.
 "$ADB" -s "$DEVICE" forward --remove-all >/dev/null 2>&1 || true
 "$ADB" -s "$DEVICE" shell am force-stop "$PACKAGE" >/dev/null 2>&1 || true
 
-# O localhost do celular vira o do host pelo cabo USB.
+# O localhost do aparelho vira o do host pela conexão do adb (USB ou Wi-Fi).
 "$ADB" -s "$DEVICE" reverse tcp:3000 tcp:3000 >/dev/null
 "$ADB" -s "$DEVICE" reverse tcp:8025 tcp:8025 >/dev/null
 API_BASE_URL="http://localhost:3000"; MAILPIT_URL="http://localhost:8025"
-# Tela ligada enquanto estiver no USB (o teste não desbloqueia PIN/senha).
-"$ADB" -s "$DEVICE" shell svc power stayon usb >/dev/null 2>&1 || true
+# Tela ligada enquanto estiver carregando, no USB ou na tomada (o teste não desbloqueia PIN/senha).
+"$ADB" -s "$DEVICE" shell svc power stayon true >/dev/null 2>&1 || true
 "$ADB" -s "$DEVICE" shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 
 # Bloqueado (PIN/senha), o app abre atrás da tela de bloqueio e não desenha nada — o teste só

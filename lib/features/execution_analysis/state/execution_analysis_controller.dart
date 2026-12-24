@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import '../../../core/telemetry/app_telemetry.dart';
 import '../data/execution_analysis_api.dart';
 import '../data/execution_recorder.dart';
 import '../data/keyframe_extractor.dart';
@@ -85,6 +86,7 @@ class ExecutionAnalysisController extends StateNotifier<ExecutionAnalysisState> 
 
     final ruleSet = await _ruleSets.load(exerciseKey);
     final report = RuleEngine(ruleSet).evaluate(recorded.frames);
+    _trackCompleted(report);
     if (!report.hasReps) {
       state = state.copyWith(phase: ExecutionPhase.noReps, report: report);
       return;
@@ -100,13 +102,28 @@ class ExecutionAnalysisController extends StateNotifier<ExecutionAnalysisState> 
         language: language,
       );
       if (!mounted) return;
+      _trackFeedback(ok: feedback.feedback != null);
       state = state.copyWith(feedback: feedback, feedbackLoading: false, feedbackFailed: feedback.feedback == null);
     } catch (e) {
       debugPrint('execution feedback failed: $e');
       if (!mounted) return;
+      _trackFeedback(ok: false);
       state = state.copyWith(feedbackLoading: false, feedbackFailed: true);
     }
   }
+
+  void _trackCompleted(ExecutionReport report) {
+    AppTelemetry.instance.event('execution_analysis_completed', {
+      'outcome': report.hasReps ? 'result' : 'no_reps',
+      'reps': report.reps.length,
+      'issues': report.issues.length,
+      'duration_s': report.durationMs ~/ 1000,
+      if (report.hasReps) 'score': report.score,
+    });
+  }
+
+  void _trackFeedback({required bool ok}) =>
+      AppTelemetry.instance.event('execution_analysis_feedback', {'outcome': ok ? 'ok' : 'failed'});
 }
 
 final ruleSetRepositoryProvider =

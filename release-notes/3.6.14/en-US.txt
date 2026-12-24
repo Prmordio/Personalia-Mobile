@@ -1,0 +1,2 @@
+- Fixed a stability issue during onboarding when leaving the screen while data is still loading.
+- Improved usage metrics for videos, exercise swaps and execution analysis.

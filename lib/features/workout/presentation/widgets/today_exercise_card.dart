@@ -309,6 +309,7 @@ class TodayExerciseCard extends ConsumerWidget {
                     onPressed: () => showExerciseVideoSheet(
                       context,
                       exerciseName: effectiveExercise.nome,
+                      source: VideoSource.todayList,
                     ),
                   ),
                   WorkoutActionButton(

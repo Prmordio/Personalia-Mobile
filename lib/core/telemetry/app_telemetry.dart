@@ -155,9 +155,14 @@ class AppTelemetry {
     _reportStartup();
   }
 
+  /// Lets tests see events, which are otherwise dropped without Firebase.
+  @visibleForTesting
+  void Function(String name, Map<String, Object?> params)? eventObserver;
+
   /// Analytics event. Parameters must be closed enums, booleans or numbers: never
   /// user text, identifiers or health data (see [sanitizeParams]).
   void event(String name, [Map<String, Object?> params = const {}]) {
+    eventObserver?.call(name, params);
     if (!_enabled) return;
     final clean = sanitizeParams(params);
     unawaited(

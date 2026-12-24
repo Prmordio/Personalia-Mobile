@@ -227,7 +227,7 @@ class _TodayWorkoutScreenState extends ConsumerState<TodayWorkoutScreen> {
   Future<void> _handleSwapExercise(WorkoutExercise exercise) async {
     final alt = await context.push<ExerciseAlternative>(
       '/workout/swap-exercise',
-      extra: SwapExerciseArgs(exercise: exercise),
+      extra: SwapExerciseArgs(exercise: exercise, source: SwapSource.todayList),
     );
     if (alt != null && mounted) {
       setState(() {

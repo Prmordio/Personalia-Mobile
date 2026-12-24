@@ -1,0 +1,2 @@
+- Corrección de estabilidad en el registro inicial, al salir de la pantalla mientras los datos aún se cargan.
+- Mejoras en las métricas de uso de videos, cambio de ejercicios y análisis de ejecución.

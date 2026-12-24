@@ -64,7 +64,7 @@ class ExerciseCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () =>
-            showExerciseVideoSheet(context, exerciseName: exercise.nome),
+            showExerciseVideoSheet(context, exerciseName: exercise.nome, source: VideoSource.plan),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
